@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ghép Thành Ngữ</title>
+<meta name="claude:search" content="Ghép Thành Ngữ là trò chơi chữ trên điện thoại: các chữ của một câu thành ngữ, tục ngữ Việt Nam bị xáo trộn, người chơi chạm từng chữ để ghép lại đúng thứ tự. Mỗi ngày 5 câu từ ngắn đến dài tính giờ, có gợi ý và chế độ chơi tự do. Giao diện bảng đen phấn trắng khung gỗ, kiểu word puzzle / sắp xếp câu.">
+<meta property="og:title" content="Ghép Thành Ngữ – Ghép 5 câu ca dao tục ngữ nhanh nhất">
+<meta property="og:description" content="Chữ bị xáo trộn, bạn ghép lại được bao nhanh? Mỗi ngày 5 câu mới!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:dark;--slate:#2c4038;--wall:#1d2925;--chalk:#f4f1e8;--yel:#ffe27a;--pink:#ff9fb2;--grn:#8fe3a0;--wood:#9a6a3a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--wall);color:var(--chalk);font:16px/1.4 "Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:flex-start;gap:10px;padding:10px 20px 2px;max-width:640px;width:100%;margin:0 auto}
+header .hd{flex:1}
+.home{display:inline-block;color:var(--chalk);opacity:.75;text-decoration:none;font-size:14px;font-weight:600;padding:2px 0}
+.home:focus-visible{outline:2px solid var(--yel)}
+h1{font:400 34px/1.05 "Patrick Hand","Baloo 2",cursive;margin:0}
+header small{display:block;font-size:14px;opacity:.75;font-weight:500}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:16px}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#mode{background:rgba(255,255,255,.12);color:var(--chalk);margin-top:16px}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 32px 8px;max-width:640px;width:100%;margin:0 auto}
+#chips{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+#chips span{min-width:34px;height:30px;padding:0 8px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:700;font-size:14px;color:rgba(244,241,232,.6)}
+#chips span.on{outline:2px solid var(--yel);color:var(--yel)}
+#chips span.ok{background:var(--grn);color:#173020}
+#tm{font:400 32px/1 "Patrick Hand",cursive;color:var(--yel);font-variant-numeric:tabular-nums}
+#board{flex:1;min-height:0;margin:0 16px;max-width:640px;width:calc(100% - 32px);align-self:center;background:radial-gradient(120% 90% at 30% 20%,#3a5548 0%,var(--slate) 60%,#24362f 100%);border:12px solid var(--wood);border-radius:18px;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;padding:16px 14px;overflow:auto;position:relative}
+#board::after{content:"";position:absolute;left:18px;right:18px;bottom:-12px;height:10px;background:#7a5230;border-radius:0 0 6px 6px}
+.lab{font:400 18px/1 "Patrick Hand",cursive;color:rgba(244,241,232,.6);margin:0 0 8px}
+#slots{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:120px;padding-bottom:14px;border-bottom:2px dashed rgba(244,241,232,.25)}
+#pool{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;justify-content:center;padding-top:16px}
+.t{font:700 20px/1 "Baloo 2",system-ui,sans-serif;min-height:46px;padding:10px 14px 8px;border-radius:12px;border:0;background:var(--chalk);color:#22302a;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .12s}
+.t:active{transform:translateY(2px)}
+.t.ghost{visibility:hidden}
+.t.lk{background:var(--grn);color:#173020}
+.t.bad{background:var(--pink)}
+.e{display:inline-block;min-width:54px;height:46px;border-bottom:3px dashed rgba(244,241,232,.45);border-radius:2px}
+#solved{font:400 30px/1.2 "Patrick Hand",cursive;color:var(--yel);text-align:center;padding:24px 6px;display:none}
+#tools{display:flex;gap:10px;justify-content:center;padding:18px 16px 0}
+#tools button{background:rgba(255,255,255,.12);color:var(--chalk)}
+#tools #hint{background:rgba(255,226,122,.16);color:var(--yel)}
+#msg{text-align:center;padding:6px 16px 12px;font-size:16px;font-weight:600;min-height:44px}
+#msg b{color:var(--yel)}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s 2}
+.ov{position:fixed;inset:0;background:rgba(10,16,14,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.show{display:flex}
+.card{background:#fff;color:#1d2925;border-radius:24px;padding:22px 20px 18px;width:100%;max-width:400px;max-height:100%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.card h2{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:800}
+.card .sub{color:#5d6b66;font-size:15px;margin:0 0 12px}
+.big{font-size:56px;font-weight:800;line-height:1;color:#2c6a4a}
+ul{list-style:none;margin:14px 0;padding:0}
+li{padding:7px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px}
+li b{display:block;font-size:16px}
+li span{color:#5d6b66}
+.btns{display:grid;gap:10px}
+.pri{background:#e5383b;color:#fff}
+.sec{background:rgba(0,0,0,.07);color:#1d2925}
+#note{font-size:14px;color:#5d6b66;text-align:center;min-height:20px;margin-top:8px}
+#shot{z-index:7;background:rgba(10,16,14,.9)}
+.sc{max-width:400px;width:100%;text-align:center;color:#fff;display:grid;gap:12px}.sc p{margin:0;font-size:17px;font-weight:600}.sc b{color:var(--yel)}
+#simg{width:100%;max-height:66vh;object-fit:contain;border-radius:18px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.t{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><a class="home" href="https://nguyendesign98-lang.github.io/">‹ Góc Giải Lao</a><h1>Ghép Thành Ngữ</h1><small id="sub">Đề hôm nay</small></div>
+  <button id="mode" type="button">Chơi tự do</button>
+</header>
+<div id="bar"><div id="chips"></div><div id="tm">0:00</div></div>
+<div id="board">
+  <p class="lab">Câu của bạn</p>
+  <div id="slots"></div>
+  <div id="solved"></div>
+  <div id="pool"></div>
+</div>
+<div id="tools">
+  <button id="clear" type="button">Xóa hết</button>
+  <button id="hint" type="button">Gợi ý +10s</button>
+</div>
+<div id="msg">Chạm vào các chữ theo đúng thứ tự để ghép thành câu</div>
+
+<div id="ov" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="rt">Văn hay chữ tốt!</h2>
+    <p class="sub" id="rs">Đề #1</p>
+    <div class="big" id="rp">0:00</div>
+    <ul id="rl"></ul>
+    <div class="btns">
+      <button class="pri" id="share" type="button">Chia sẻ ảnh kết quả</button>
+      <button class="sec" id="again" type="button">Chơi tự do</button>
+    </div>
+    <div id="note"></div>
+  </div>
+</div>
+<div id="shot" class="ov" role="dialog" aria-modal="true"><div class="sc"><img id="simg" alt="Ảnh kết quả Ghép Thành Ngữ"><p>Nhấn giữ ảnh để <b>lưu</b> hoặc <b>chia sẻ</b>, rồi gửi vào nhóm Zalo</p><button class="pri" id="sclose" type="button">Xong</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const P=`Ăn cháo đá bát
+Đầu voi đuôi chuột
+Nước đổ đầu vịt
+Đàn gảy tai trâu
+Mẹ tròn con vuông
+Ếch ngồi đáy giếng
+Cưỡi ngựa xem hoa
+Mèo mả gà đồng
+Chó ngáp phải ruồi
+Vắt chanh bỏ vỏ
+Gậy ông đập lưng ông
+Nước chảy đá mòn
+Có công mài sắt có ngày nên kim
+Ăn quả nhớ kẻ trồng cây
+Uống nước nhớ nguồn
+Một cây làm chẳng nên non ba cây chụm lại nên hòn núi cao
+Gần mực thì đen gần đèn thì sáng
+Tốt gỗ hơn tốt nước sơn
+Học thầy không tày học bạn
+Không thầy đố mày làm nên
+Đi một ngày đàng học một sàng khôn
+Lá lành đùm lá rách
+Thương người như thể thương thân
+Ở hiền gặp lành
+Tiên học lễ hậu học văn
+Một con ngựa đau cả tàu bỏ cỏ
+Bầu ơi thương lấy bí cùng
+Ăn có nhai nói có nghĩ
+Cá không ăn muối cá ươn
+Con hơn cha là nhà có phúc
+Đói cho sạch rách cho thơm
+Giấy rách phải giữ lấy lề
+Một miếng khi đói bằng một gói khi no
+Người đẹp vì lụa lúa tốt vì phân
+Tấc đất tấc vàng
+Ăn trông nồi ngồi trông hướng
+Lời nói chẳng mất tiền mua
+Lựa lời mà nói cho vừa lòng nhau
+Chớ thấy sóng cả mà ngã tay chèo
+Thất bại là mẹ thành công
+Cái khó ló cái khôn
+Kiến tha lâu cũng đầy tổ
+Mưa dầm thấm lâu
+Nói trước bước không qua
+Nhập gia tùy tục
+Trâu chậm uống nước đục
+Chuột sa chĩnh gạo
+Nước đến chân mới nhảy
+Được voi đòi tiên
+Thả con săn sắt bắt con cá rô
+Mất bò mới lo làm chuồng
+Một nắng hai sương
+Ba chìm bảy nổi chín lênh đênh
+Chân cứng đá mềm
+Đồng cam cộng khổ
+Tre già măng mọc
+Sai một li đi một dặm
+Ăn chắc mặc bền
+Một điều nhịn chín điều lành
+Môi hở răng lạnh
+Ngựa quen đường cũ
+Có mới nới cũ
+Nồi nào úp vung nấy
+Mật ngọt chết ruồi
+Thùng rỗng kêu to
+Ăn ngay nói thẳng
+Tham thì thâm
+Chín người mười ý
+Xa mặt cách lòng
+Trèo cao ngã đau
+Gieo gió gặt bão
+Nói có sách mách có chứng
+Bán anh em xa mua láng giềng gần
+Lên voi xuống chó
+Nuôi ong tay áo
+Rút dây động rừng
+Vỏ quýt dày có móng tay nhọn
+Chọn mặt gửi vàng
+Của rẻ là của ôi
+Đất lành chim đậu
+Mưa thuận gió hòa
+Ngậm bồ hòn làm ngọt
+Tai vách mạch rừng
+Kề vai sát cánh
+Chị ngã em nâng
+Anh em như thể tay chân
+Không có lửa làm sao có khói
+Đứng núi này trông núi nọ
+Được ăn cả ngã về không
+Nước xa không cứu được lửa gần
+Có tật giật mình
+Học ăn học nói học gói học mở
+Thua keo này bày keo khác
+Muốn ăn thì lăn vào bếp
+Cha nào con nấy
+Trăm hay không bằng tay quen
+Một nghề cho chín còn hơn chín nghề
+Ăn bát cơm dẻo nhớ nẻo đường đi
+Công cha như núi Thái Sơn
+Nghĩa mẹ như nước trong nguồn chảy ra
+Có chí thì nên
+Năng nhặt chặt bị
+Mưa lâu thấm đất
+Cười người chớ vội cười lâu
+Một người làm quan cả họ được nhờ
+Ăn cây nào rào cây nấy
+Đi đêm có ngày gặp ma
+Một sự bất tín vạn sự bất tin
+Ăn kỹ no lâu cày sâu tốt lúa
+Người làm sao của chiêm bao làm vậy
+Ăn một bát cháo chạy ba quãng đồng
+Cây ngay không sợ chết đứng
+Lửa thử vàng gian nan thử sức
+Ở bầu thì tròn ở ống thì dài
+Chuồn chuồn bay thấp thì mưa bay cao thì nắng bay vừa thì râm`.split('\n').map(s=>s.trim()).filter(Boolean);
+const words=s=>{const w=s.split(/\s+/);w[0]=w[0].charAt(0).toLowerCase()+w[0].slice(1);return w};
+
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const store={get(k){try{return JSON.parse(localStorage.getItem('thanhngu-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('thanhngu-'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=new Date(),Y=dt.getFullYear(),Mo=dt.getMonth()+1,D=dt.getDate();
+const DAYKEY=`${Y}-${Mo}-${D}`,DAYN=Math.floor((Date.UTC(Y,Mo-1,D)-Date.UTC(2026,0,1))/864e5)+1,DAYSEED=Y*10000+Mo*100+D,N=5;
+const fmt=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function dailySet(){const r=rng(DAYSEED),idx=P.map((_,i)=>i).sort((a,b)=>words(P[a]).length-words(P[b]).length||a-b),out=[];
+  const B=[0,.3,.55,.75,.9,1];for(let k=0;k<N;k++){const lo=Math.floor(B[k]*idx.length),hi=Math.floor(B[k+1]*idx.length);out.push(idx[lo+Math.floor(r()*(hi-lo))])}return out}
+
+/* ---------- trạng thái ---------- */
+let mode='daily',qi=0,set=[],W=[],T=[],slots=[],locked=[],el=0,tRun=0,hints=0,miss=0,done=false,day={t:[],h:[],m:[]},free=store.get('free')||0;
+const now=()=>performance.now(),time=()=>el+(tRun?now()-tRun:0)+hints*10000+miss*5000;
+function run(){if(!tRun&&!done)tRun=now()}function stop(){if(tRun){el+=now()-tRun;tRun=0}}
+let wasRun=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasRun=!!tRun;stop()}else if(wasRun)run()});
+setInterval(()=>{$('#tm').textContent=fmt(time())},250);
+
+function load(pi){
+  W=words(P[pi]);const r=Math.random;let order;
+  do{order=W.map((w,i)=>({w,k:r()})).sort((a,b)=>a.k-b.k).map(o=>o.w)}while(W.length>1&&order.join(' ')===W.join(' '));
+  T=order.map((w,i)=>({id:i,w}));slots=W.map(()=>null);locked=W.map(()=>false);
+  el=0;tRun=0;hints=0;miss=0;done=false;$('#solved').style.display='none';$('#slots').style.display='';
+  chips();render();msg(`Câu có <b>${W.length} chữ</b>. Chạm các chữ theo đúng thứ tự`);
+}
+function chips(){
+  $('#sub').textContent=mode==='daily'?`Đề #${DAYN} · ${D}/${Mo}`:'Chơi tự do';
+  $('#mode').textContent=mode==='daily'?'Chơi tự do':'Đề hôm nay';
+  $('#chips').innerHTML=mode==='daily'?set.map((_,i)=>day.t[i]!=null?`<span class="ok">${i+1}</span>`:`<span class="${i===qi?'on':''}">${i+1}</span>`).join('')
+    :`<span class="on">Câu ${free+1}</span>`;
+}
+function render(){
+  $('#slots').innerHTML=slots.map((id,i)=>id==null?`<span class="e"></span>`:`<button class="t${locked[i]?' lk':''}" data-s="${i}" type="button">${esc(T[id].w)}</button>`).join('');
+  const used=new Set(slots.filter(x=>x!=null));
+  $('#pool').innerHTML=T.map(t=>used.has(t.id)?`<span class="t ghost">${esc(t.w)}</span>`:`<button class="t" data-p="${t.id}" type="button">${esc(t.w)}</button>`).join('');
+}
+function msg(h){$('#msg').innerHTML=h}
+
+$('#pool').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||done)return;arm();run();
+  const i=slots.findIndex((x,k)=>x==null&&!locked[k]);if(i<0)return;slots[i]=+b.dataset.p;render();check()});
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||done)return;const i=+b.dataset.s;if(locked[i])return;slots[i]=null;render()});
+$('#clear').addEventListener('click',()=>{if(done)return;slots=slots.map((x,i)=>locked[i]?x:null);render()});
+$('#hint').addEventListener('click',()=>{
+  if(done)return;run();const i=slots.findIndex((id,k)=>!locked[k]&&(id==null||T[id].w!==W[k]));
+  if(i<0){check();return}
+  slots[i]=null;const used=new Set(slots.filter(x=>x!=null));
+  let id=T.find(t=>t.w===W[i]&&!used.has(t.id))?.id;
+  if(id==null){const j=slots.findIndex((x,k)=>x!=null&&!locked[k]&&T[x].w===W[i]&&T[x].w!==W[k]);id=slots[j];slots[j]=null}
+  slots[i]=id;locked[i]=true;hints++;render();msg('Đã gợi ý thêm một chữ, <b>+10 giây</b>');check();
+});
+function check(){
+  if(slots.some(x=>x==null))return;
+  if(slots.every((id,i)=>T[id].w===W[i])){win();return}
+  miss++;const bad=[];slots.forEach((id,i)=>{if(T[id].w===W[i])locked[i]=true;else bad.push(i)});
+  render();bad.forEach(i=>{const el=$(`#slots [data-s="${i}"]`);el&&el.classList.add('bad')});$('#slots').classList.add('shake');
+  try{navigator.vibrate&&navigator.vibrate([30,30,30])}catch(e){}
+  msg('Chưa đúng! Chữ <b>màu xanh</b> đã đúng chỗ được giữ lại, <b>+5 giây</b>');
+  setTimeout(()=>{$('#slots').classList.remove('shake');bad.forEach(i=>{slots[i]=null});render()},700);
+}
+function win(){
+  done=true;stop();const t=time();locked=locked.map(()=>true);render();
+  const s=W.join(' ');$('#solved').textContent=s.charAt(0).toUpperCase()+s.slice(1);$('#solved').style.display='block';$('#slots').style.display='none';$('#pool').innerHTML='';
+  try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+  if(mode==='daily'){day.t[qi]=t;day.h[qi]=hints;day.m[qi]=miss;store.set('day-'+DAYKEY,day);chips();msg(`Đúng rồi! Câu ${qi+1} xong trong <b>${fmt(t)}</b>`);
+    setTimeout(()=>{if(mode!=='daily')return;if(qi<N-1){qi++;load(set[qi])}else showResult()},1800)}
+  else{free++;store.set('free',free);msg(`Đúng rồi! Xong trong <b>${fmt(t)}</b>`);setTimeout(()=>{if(mode==='free')nextFree()},1800)}
+}
+function nextFree(){let recent=store.get('recent')||[];let pi;let g=0;do{pi=Math.floor(Math.random()*P.length)}while(recent.includes(pi)&&++g<50);recent=[pi,...recent].slice(0,40);store.set('recent',recent);chips();load(pi)}
+
+/* ---------- kết quả ---------- */
+const total=()=>day.t.reduce((a,b)=>a+b,0);
+function title(t){const s=t/1000;return s<60?'Văn hay chữ tốt!':s<120?'Học một biết mười':s<200?'Chăm chỉ ắt thành':s<320?'Chậm mà chắc':'Có công mài sắt…'}
+function showResult(){
+  const t=total();$('#rt').textContent=title(t);$('#rs').textContent=`Đề #${DAYN} ngày ${D}/${Mo} · quay lại mai có đề mới`;$('#rp').textContent=fmt(t);
+  $('#rl').innerHTML=set.map((pi,i)=>{const s=P[pi];return`<li><b>${esc(s)}</b><span>${fmt(day.t[i])}${day.h[i]?` · ${day.h[i]} gợi ý`:''}${day.m[i]?` · sai ${day.m[i]} lần`:''}</span></li>`}).join('');
+  $('#note').textContent='';$('#ov').classList.add('show');prep();
+}
+async function shot(){
+  try{await document.fonts.load('400 60px "Patrick Hand"');await document.fonts.load('800 60px "Baloo 2"');await document.fonts.ready}catch(e){}
+  const CW=1080,CH=1440,c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d'),CH1='"Patrick Hand",cursive',FN='"Baloo 2",system-ui,sans-serif';
+  x.fillStyle='#9a6a3a';x.fillRect(0,0,CW,CH);
+  const g=x.createRadialGradient(360,300,50,540,700,900);g.addColorStop(0,'#3a5548');g.addColorStop(1,'#24362f');x.fillStyle=g;x.beginPath();x.roundRect(36,36,CW-72,CH-72,24);x.fill();
+  x.fillStyle='#f4f1e8';x.font=`400 100px ${CH1}`;x.fillText('Ghép Thành Ngữ',90,170);
+  x.globalAlpha=.75;x.font=`400 44px ${CH1}`;x.fillText(`Đề #${DAYN} · ngày ${D}/${Mo}`,94,232);x.globalAlpha=1;
+  x.fillStyle='#ffe27a';x.font=`400 56px ${CH1}`;x.fillText(title(total()),94,320);
+  x.fillStyle='#f4f1e8';x.font=`800 200px ${FN}`;x.fillText(fmt(total()),84,500);
+  set.forEach((pi,i)=>{const y=600+i*130,n=words(P[pi]).length;
+    x.fillStyle='rgba(244,241,232,.7)';x.font=`400 44px ${CH1}`;x.fillText(`Câu ${i+1}`,94,y+40);
+    const bw=Math.min(52,(640-(n-1)*8)/n);for(let k=0;k<n;k++){x.fillStyle=day.h[i]||day.m[i]?'#ffe27a':'#8fe3a0';x.beginPath();x.roundRect(250+k*(bw+8),y,bw,52,10);x.fill()}
+    x.fillStyle='#f4f1e8';x.font=`700 38px ${FN}`;x.textAlign='right';x.fillText(fmt(day.t[i]),990,y+40);x.textAlign='left'});
+  x.fillStyle='#f4f1e8';x.textAlign='center';x.font=`400 58px ${CH1}`;x.fillText('Bạn ghép nhanh hơn không?',CW/2,1300);
+  if(window.top===window&&location.protocol.startsWith('http')){x.globalAlpha=.7;x.font=`600 32px ${FN}`;x.fillText(location.host+location.pathname.replace(/\/index\.html$/,'/'),CW/2,1365);x.globalAlpha=1}
+  x.textAlign='left';return c;
+}
+let SH=null;
+async function prep(){SH=null;try{const c=await shot(),url=c.toDataURL('image/png');let file=null;
+  try{const bl=await new Promise(r=>c.toBlob(r,'image/png'));file=new File([bl],'thanh-ngu-ket-qua.png',{type:'image/png'})}catch(e){}
+  SH={url,file}}catch(e){}}
+$('#share').addEventListener('click',async()=>{
+  if(!SH){$('#note').textContent='Đang tạo ảnh…';await prep();$('#note').textContent=''}
+  if(!SH)return;const f=SH.file;
+  if(f&&window.top===window&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  $('#simg').src=SH.url;$('#shot').classList.add('show');
+});
+$('#sclose').addEventListener('click',()=>$('#shot').classList.remove('show'));
+
+let guard=false;
+function arm(){if(guard||window.top!==window)return;guard=true;try{history.pushState({tn:1},'');addEventListener('popstate',()=>{history.pushState({tn:1},'');msg('Suýt thoát game! Hãy chạm vào chữ, tránh vuốt từ mép màn hình')})}catch(e){}}
+
+function startFree(){mode='free';$('#ov').classList.remove('show');nextFree()}
+function startDaily(){
+  mode='daily';set=dailySet();const d=store.get('day-'+DAYKEY);day=d&&Array.isArray(d.t)?d:{t:[],h:[],m:[]};
+  qi=0;while(qi<N&&day.t[qi]!=null)qi++;
+  if(qi>=N){qi=N-1;W=words(P[set[qi]]);done=true;chips();$('#slots').style.display='none';$('#pool').innerHTML='';$('#solved').textContent='Bạn đã ghép xong đề hôm nay!';$('#solved').style.display='block';msg('Quay lại mai có đề mới, hoặc chơi tự do');showResult();return}
+  $('#ov').classList.remove('show');load(set[qi]);
+}
+$('#again').addEventListener('click',startFree);
+$('#mode').addEventListener('click',()=>mode==='daily'?startFree():startDaily());
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('show')});
+startDaily();
+window.claude?.hot?.snapshot?.(()=>({mode}));
+}
+</script>
+</body>
+</html>
