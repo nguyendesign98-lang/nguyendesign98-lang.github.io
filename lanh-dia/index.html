@@ -1156,7 +1156,8 @@ function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw)/1000);las
   if(!rafQ){rafQ=true;requestAnimationFrame(t=>{rafQ=false;fb=false;frame(t)})}}
 /* if the browser stops delivering animation frames while the page is visible, keep the game running on a timer */
 setInterval(()=>{if(document.hidden){lastWall=performance.now();return}const n=performance.now();if(n-lastWall>(fb?25:400)){fb=true;frame(n)}},33);
-addEventListener('error',e=>{if(!DG.err){DG.err=(e.message||'?')+' @'+(e.lineno||'?');diag()}});
+/* only errors from this page's own script: in-app browsers (Zalo, Facebook…) inject scripts whose errors are not ours */
+addEventListener('error',e=>{const own=e.filename&&e.filename.split('#')[0]===location.href.split('#')[0]&&e.lineno>20;if(own&&!DG.err){DG.err=(e.message||'?')+' @'+e.lineno;diag()}});
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 frame(performance.now());
 }
