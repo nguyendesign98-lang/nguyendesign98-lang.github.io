@@ -413,12 +413,13 @@ function paintGround(s){
 /* ---------- fog of war: unexplored land stays black until someone walks near it ---------- */
 /* drawn as plain rectangles each frame, never as an image that changes: on iPhone, redrawing a canvas that keeps being edited piles up memory */
 let fogIm=null,fogTX=-1,fogTY=-1,fogV=0,mmFogV=-1,mmRuns=[];
-function fogInit(){fogIm=1;fogTX=fogTY=-1;reveal(Math.floor(MC),Math.floor(MC),13)}
+function fogInit(){fogIm=1;fogV++;fogTX=fogTY=-1;reveal(Math.floor(MC),Math.floor(MC),13)}
 function reveal(cx,cy,r){let n=0;for(let y=Math.max(0,cy-r);y<=Math.min(MW-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(MW-1,cx+r);x++){const i=idx(x,y);if(seen[i])continue;const d=Math.hypot(x-cx,y-cy);if(d>r+.3)continue;seen[i]=1;n++}
   if(n)fogV++;return n}
-function fogPath(g,x0,y0,x1,y1,sc,pad){g.beginPath();for(let y=y0;y<=y1;y++){let x=x0;while(x<=x1){if(seen[idx(x,y)]){x++;continue}let e=x;while(e+1<=x1&&!seen[idx(e+1,y)])e++;g.rect(x*sc-pad,y*sc-pad,(e-x+1)*sc+2*pad,sc+2*pad);x=e+1}}}
-function drawFog(){const r=Math.ceil(Math.hypot(W,H)/2/zoom/TS)+2,cx=camX/TS|0,cy=camY/TS|0,x0=Math.max(0,cx-r),y0=Math.max(0,cy-r),x1=Math.min(MW-1,cx+r),y1=Math.min(MW-1,cy+r);
-  ctx.fillStyle='rgba(4,6,8,.5)';fogPath(ctx,x0,y0,x1,y1,TS,6);ctx.fill();ctx.fillStyle='rgba(4,6,8,.6)';fogPath(ctx,x0,y0,x1,y1,TS,2.5);ctx.fill();ctx.fillStyle='#040608';fogPath(ctx,x0,y0,x1,y1,TS,0);ctx.fill()}
+function fogPath(g,x0,y0,x1,y1,sc,pad){if(g.beginPath)g.beginPath();for(let y=y0;y<=y1;y++){let x=x0;while(x<=x1){if(seen[idx(x,y)]){x++;continue}let e=x;while(e+1<=x1&&!seen[idx(e+1,y)])e++;g.rect(x*sc-pad,y*sc-pad,(e-x+1)*sc+2*pad,sc+2*pad);x=e+1}}}
+let fogPV=-1,fogP=null;
+function fogPaths(){if(fogPV===fogV)return fogP;fogPV=fogV;const mk=(sc,pad)=>{const P=new Path2D();fogPath(P,0,0,MW-1,MW-1,sc,pad);return P};fogP={a:mk(TS,5),b:mk(TS,0),m:mk(1,0)};return fogP}
+function drawFog(){const F=fogPaths();ctx.fillStyle='rgba(4,6,8,.55)';ctx.fill(F.a);ctx.fillStyle='#040608';ctx.fill(F.b)}
 const seenAt=(x,y)=>{const tx=x/TS|0,ty=y/TS|0;return tx>=0&&ty>=0&&tx<MW&&ty<MW&&seen[idx(tx,ty)]===1};
 
 /* ---------- buildings ---------- */
@@ -888,9 +889,9 @@ function render(){
     for(const bl of blds)if(vis(bl)&&bl.t!=='keep')hpBar(bl.x,bl.y,M[bl.t].h*.9,bl.hp,bl.max,'#9aa7c4');
     for(const e of ens)if(vis(e)&&e!==boss)hpBar(e.x,e.y,M[e.t].h,e.hp,e.max,'#e0503c');
     for(const u of guards.concat(vils))if(!u.hid&&vis(u))hpBar(u.x,u.y,17,u.hp,u.max,'#7fd06a');
-    ctx.textAlign='center';ctx.font=`700 ${Math.round(11+zoom*1.8)}px "Handjet",sans-serif`;
+    ctx.textAlign='center';ctx.font=`700 ${Math.round(9+zoom*1.6)}px system-ui,-apple-system,sans-serif`;
     for(const f of floats){const p=w2s(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle='#000';ctx.fillText(f.txt,p.x+1,p.y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,p.x,p.y)}ctx.globalAlpha=1;
-    ctx.font='600 16px "Handjet",sans-serif';ctx.lineWidth=1;
+    ctx.font='600 13px system-ui,-apple-system,sans-serif';ctx.lineWidth=1;
     for(const l of labels){const p=w2s(l.x,l.y,28),w=ctx.measureText(l.txt).width+12;ctx.globalAlpha=Math.min(1,l.t*2.5);ctx.fillStyle='rgba(14,19,11,.88)';ctx.fillRect(p.x-w/2,p.y-11,w,19);ctx.strokeStyle='rgba(241,233,211,.3)';ctx.strokeRect(p.x-w/2+.5,p.y-10.5,w-1,18);ctx.fillStyle=l.col;ctx.fillText(l.txt,p.x,p.y+3)}ctx.globalAlpha=1;
   }
 }
@@ -901,7 +902,7 @@ function drawMini(){
   if(mmDirty){const g=mmBase.getContext('2d'),im=g.createImageData(MW,MW);for(let i=0;i<MW*MW;i++){let c=tiles[i]?[50,96,150]:ore[i]?[128,118,140]:[78,128,58];const r=resAt[i];if(r)c=r.t==='rock'?[150,150,156]:r.t==='bush'?[110,150,70]:[34,70,44];const p=i*4;im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=255}g.putImageData(im,0,0);mmDirty=false}
   const S=mm.width,sc=S/58;mg.setTransform(1,0,0,1,0,0);mg.fillStyle='#0b0f08';mg.fillRect(0,0,S,S);
   const cx=camX/TS,cy=camY/TS;mg.setTransform(sc*cs,-sc*sn,sc*sn,sc*cs,S/2-(sc*cs*cx+sc*sn*cy),S/2-(-sc*sn*cx+sc*cs*cy));
-  mg.imageSmoothingEnabled=false;mg.drawImage(mmBase,0,0);if(state!=='title'){mg.fillStyle='#060808';fogPath(mg,0,0,MW-1,MW-1,1,0);mg.fill()}
+  mg.imageSmoothingEnabled=false;mg.drawImage(mmBase,0,0);if(state!=='title'){mg.fillStyle='#060808';mg.fill(fogPaths().m)}
   for(const b of blds){mg.fillStyle=b.t==='keep'?'#e2b84a':b.t==='farm'?'#c9a850':b.t==='barracks'?'#9aa7c4':b.t==='mine'||b.t==='mage'?'#c48bff':'#e6dcc2';mg.fillRect(b.tx,b.ty,b.sz,b.sz)}
   mg.fillStyle='#f1e3b0';for(const v of vils)if(!v.hid)mg.fillRect(v.x/TS-.6,v.y/TS-.6,1.2,1.2);mg.fillStyle='#6fa8ff';for(const g of guards)mg.fillRect(g.x/TS-.7,g.y/TS-.7,1.4,1.4);
   mg.fillStyle='#ff3b2a';for(const e of ens)mg.fillRect(e.x/TS-.8,e.y/TS-.8,1.6,1.6);
@@ -1263,7 +1264,7 @@ function audioTick(dt){
 setTimeout(preAudio,0);setTimeout(prewarmSprites,0);
 /* silent crash note: a small heartbeat every 3 s while playing; if the page was killed, the next title screen says where */
 function hbInfo(){let px=0,n=0;for(const k in M){for(const m of [].concat(M[k]))if(m&&m.sheet){n++;px+=m.sheet.width*m.sheet.height;if(m.fsheet){n++;px+=m.fsheet.width*m.fsheet.height}}}
-  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length}
+  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length+' · khung '+Math.round(ema)+'ms, khựng '+DG.stall+(DG.maxGap?' tối đa '+Math.round(DG.maxGap)+'ms ('+DG.worst.split(' · ')[0]+')':'')+' · mở '+seen.reduce((a,b)=>a+b,0)+' ô · trang chạy '+Math.round(performance.now()/1000)+'s'}
 setInterval(()=>{try{const o=state==='play'?{ts:Date.now(),s:hbInfo()}:null,old=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');
   if(o)localStorage.setItem('lanhdia_hb',JSON.stringify(o));else if(old&&!old.ok){old.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(old))}}catch(e){}},3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
@@ -1309,7 +1310,8 @@ addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS
 /* ---------- boot ---------- */
 /* only reallocate canvases when their size really changes: iOS fires resize often, and each reallocation costs memory */
 let nResize=0;
-function resize(){DPR=Math.min([1,1.5,2][Q],window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
+const COARSE=matchMedia('(pointer:coarse)').matches;
+function resize(){DPR=Math.min([1,1.5,COARSE?1.5:2][Q],window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   const cw=Math.round(W*DPR),ch=Math.round(H*DPR),lw=Math.max(1,Math.round(W*[.18,.25,.3][Q])),lh=Math.max(1,Math.round(H*[.18,.25,.3][Q]));
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;nResize++}if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}ctx.imageSmoothingEnabled=false;cv.style.width=W+'px';cv.style.height=H+'px';baseZoom=clamp(Math.min(W,H)/230,1.9,3.4)}
 addEventListener('resize',resize);resize();
