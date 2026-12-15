@@ -454,10 +454,11 @@ function hurtB(b,d){b.hp-=d;snd(b.t==='swall'||b.t==='tower'||b.t==='keep'?'bHit
 let vils=[],guards=[],labels=[],falls=[];
 const npcPass=j=>!tiles[j]&&!resAt[j]&&(!bAt[j]||bAt[j].t==='farm'||bAt[j].t==='gate');
 const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+const BFS_P=new Int32Array(MW*MW),BFS_G=new Uint32Array(MW*MW),BFS_Q=new Int32Array(MW*MW);let bfsGen=0;
 function bfs(x,y,goal,maxN=5200){
-  const s=idx(clamp(Math.floor(x/TS),0,MW-1),clamp(Math.floor(y/TS),0,MW-1)),prev=new Int32Array(MW*MW).fill(-1);prev[s]=s;const q=[s];let h=0;
-  while(h<q.length&&h<maxN){const i=q[h++],g=goal(i);if(g){const path=[];let k=i;while(k!==s){path.push(k);k=prev[k]}path.reverse();return{path,g}}
-    const tx=i%MW,ty=(i/MW)|0;for(const[dx,dy]of N4){const nx=tx+dx,ny=ty+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(prev[j]!==-1||!npcPass(j))continue;prev[j]=i;q.push(j)}}
+  const s=idx(clamp(Math.floor(x/TS),0,MW-1),clamp(Math.floor(y/TS),0,MW-1)),prev=BFS_P,seen=BFS_G,q=BFS_Q,gen=++bfsGen;prev[s]=s;seen[s]=gen;q[0]=s;let h=0,qn=1;
+  while(h<qn&&h<maxN){const i=q[h++],g=goal(i);if(g){const path=[];let k=i;while(k!==s){path.push(k);k=prev[k]}path.reverse();return{path,g}}
+    const tx=i%MW,ty=(i/MW)|0;for(const[dx,dy]of N4){const nx=tx+dx,ny=ty+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(seen[j]===gen||!npcPass(j))continue;seen[j]=gen;prev[j]=i;q[qn++]=j}}
   return null}
 const resOK=(r,k)=>r&&(k==='w'?r.t==='pine'||r.t==='oak':k==='s'?r.t==='rock':r.t==='bush'&&r.ber>0)&&(r.claim||0)<2;
 const adjRes=k=>i=>{const tx=i%MW,ty=(i/MW)|0;for(const[dx,dy]of N4){const nx=tx+dx,ny=ty+dy;if(inMap(nx,ny)){const r=resAt[idx(nx,ny)];if(resOK(r,k))return r}}return null};
@@ -949,11 +950,12 @@ const A={X:null,W:null,mode:null,bus:{},on:{m:true,s:true},last:{},mus:{mood:und
 try{const s=JSON.parse(localStorage.getItem('lanhdia_audio')||'null');if(s)A.on=s}catch(e){}
 const KEYSND=new Set(['horn','bell','victory','defeat','die','respawn','treeFall','bBreak','alarm','recruit','arrive','error','click','select','build','ignite','demolish','repair']);
 const LIM={recruit:.5,arrive:.5,step:.2,produce:.25,arrow:.06,arrowHit:.04,hit:.03,clang:.05,bHitWood:.08,bHitStone:.08,howl:2.5,growl:2,rattleFar:1.5,stomp:.25,alarm:6,starve:5,bite:.1,rattle:.1,club:.15,error:.25,swing:.08,chop:.05,mine:.05,eat:.1};
-const BUF={},SR_FX=24000,SR_MUS=22050;
+const BUF={},OFFB={},SR_FX=24000,SR_MUS=22050;
 function renderOff(len,fn,sr){return new Promise((res,rej)=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let oc;
   try{oc=new OC(1,Math.ceil(len*sr),sr)}catch(e){try{oc=new OC(1,Math.ceil(len*44100),44100)}catch(e2){rej(e2);return}}
-  const X={ac:oc};X.noise=mkNoise(oc);X.out=oc.createGain();X.out.connect(oc.destination);
-  const cv=oc.createConvolver();cv.buffer=mkVerb(oc);X.rev=oc.createGain();X.rev.gain.value=.45;X.rev.connect(cv);cv.connect(X.out);X.mrev=oc.createGain();X.mrev.connect(X.rev);
+  let sh=OFFB[oc.sampleRate];if(!sh)sh=OFFB[oc.sampleRate]={n:mkNoise(oc),v:mkVerb(oc)};
+  const cv=oc.createConvolver(),X={ac:oc};try{const t=oc.createBufferSource();t.buffer=sh.n;cv.buffer=sh.v;X.noise=sh.n}catch(e){X.noise=mkNoise(oc);cv.buffer=mkVerb(oc)}
+  X.out=oc.createGain();X.out.connect(oc.destination);X.rev=oc.createGain();X.rev.gain.value=.45;X.rev.connect(cv);cv.connect(X.out);X.mrev=oc.createGain();X.mrev.connect(X.rev);
   try{fn(X)}catch(e){rej(e);return}
   let done=false;const fin=b=>{if(!done){done=true;res(b)}};oc.oncomplete=e=>fin(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(fin,rej)})}
 function trimmed(b){const d=b.getChannelData(0);let n=d.length-1;while(n>0&&Math.abs(d[n])<3e-4)n--;n=Math.min(d.length,n+Math.floor(b.sampleRate*.03));
@@ -976,10 +978,10 @@ async function preAudio(){
   const pause=()=>new Promise(r=>setTimeout(r,0));
   const first=['click','select','build','error','swing','chop','mine','berry','step','eat','hit','treeFall','rockBreak','produce','arrive'];
   const jobs=[()=>bakeLoop('m_title','title')];
-  for(const k of first)jobs.push(()=>bakeFx(k,SFX[k],3,LONG[k]||2));
+  for(const k of first)jobs.push(()=>bakeFx(k,SFX[k],2,LONG[k]||2));
   jobs.push(()=>bakeLoop('m_day','day'));
-  for(const k in SFX)if(!first.includes(k))jobs.push(()=>bakeFx(k,SFX[k],LONG[k]&&LONG[k]>=5?1:3,LONG[k]||2));
-  for(const k in AMBFX)jobs.push(()=>bakeFx(k,AMBFX[k],4,2));
+  for(const k in SFX)if(!first.includes(k))jobs.push(()=>bakeFx(k,SFX[k],LONG[k]&&LONG[k]>=5?1:2,LONG[k]||2));
+  for(const k in AMBFX)jobs.push(()=>bakeFx(k,AMBFX[k],3,2));
   const loopBake=async(k,len,fn)=>{const b=await renderOff(len+.5,fn,SR_FX),d=b.getChannelData(0),n=Math.round(len*b.sampleRate),o=d.slice(0,n),x=Math.round(.3*b.sampleRate);
     for(let i=0;i<x;i++){const t=i/x;o[i]=o[i]*t+d[n+i]*(1-t)}BUF[k]=[{d:o,sr:b.sampleRate}]};
   jobs.push(()=>loopBake('a_fire',4,CRACK),()=>loopBake('a_wind',16,WIND));
