@@ -51,6 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .rots{display:flex;gap:6px}
 .rots button,#act{font:600 20px/1 'Handjet',sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:6px;width:58px;height:44px;cursor:pointer;touch-action:none}
 .rots button:active,#act:active{background:#2c3a22}
+.rots button.auto{width:auto;flex:1;min-width:100%;font-size:16px;opacity:.75}.rots button.auto.on{opacity:1;background:#2f5a2a;border-color:#8fd06a;color:#eaffdc}
 button:focus-visible{outline:3px solid #f1e9d3;outline-offset:2px}
 #toasts{position:absolute;bottom:150px;pointer-events:none;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(92vw,520px)}
 .toast{padding:5px 14px;font-size:18px;max-width:100%;text-align:center;animation:tin .25s ease-out}
@@ -137,6 +138,7 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
       <div class="panel" id="mini"><canvas id="mm" width="240" height="240"></canvas></div>
       <div class="rots"><button id="rl" aria-label="Xoay trái">⟲</button><button id="rr" aria-label="Xoay phải">⟳</button></div>
       <div class="rots snd"><button id="bm" title="Nhạc (M)">Nhạc</button><button id="bs" title="Hiệu ứng âm thanh (N)">Tiếng</button></div>
+      <div class="rots"><button id="ba" class="auto" title="Chơi tự động (P)" aria-pressed="false">Tự động</button></div>
     </div>
   </div>
   <div id="bossbar" hidden><b>Chúa Quỷ</b><div class="bar"><i id="bbo"></i></div></div>
@@ -757,9 +759,10 @@ function update(dt){
   if(!pl.alive){pl.rt-=dt;if(pl.rt<=0){snd('respawn');Object.assign(pl,{alive:true,x:keep.x,y:keep.y+2.3*TS,hp:pl.max*.6,hun:Math.max(pl.hun,50)});if(blocked(pl.x,pl.y,pl.r)){pl.x=keep.x+2.3*TS;pl.y=keep.y}}}
   else{
     let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
+    let autoAct=false;if(AU.on&&Math.hypot(mx,my)<=.15){const d=autoTick(dt);if(d){mx=d.x*cs+d.y*sn;my=-d.x*sn+d.y*cs}autoAct=AU.act}
     const l=Math.hypot(mx,my);pl.moving=l>.15;
     if(pl.moving){if(l>1){mx/=l;my/=l}const vx=mx*cs-my*sn,vy=mx*sn+my*cs,sp=60*(pl.hun>0?1:.7);move(pl,vx*sp*dt,vy*sp*dt,false);if(pl.sw<=0)pl.yaw=Math.atan2(vy,vx);pl.walk+=dt*10;if((pl.stp=(pl.stp||0)-dt)<=0){pl.stp=.3;snd('step',pl.x,pl.y,.6)}}
-    if(actHeld||actBtn||keys.Space)act();
+    if(actHeld||actBtn||keys.Space||autoAct)act();
     pl.hun-=dt*.62;
     if(pl.hun<=70&&st.f>0){snd('eat',pl.x,pl.y,.8);st.f--;pl.hun=Math.min(100,pl.hun+14)}
     if(pl.hun<=0){pl.hun=0;snd('starve');pl.hp-=2*dt;if(pl.hp<=0)hurtPlayer(1)}
@@ -899,6 +902,57 @@ function render(){
 /* light pools are two small images made once and stretched, instead of new gradients for every light on every frame */
 const LIGHT=(()=>{const mk=st=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);st.forEach(([o,col])=>r.addColorStop(o,col));g.fillStyle=r;g.fillRect(0,0,64,64);return c};
   return{cut:mk([[0,'rgba(0,0,0,1)'],[.45,'rgba(0,0,0,.8)'],[1,'rgba(0,0,0,0)']]),glow:mk([[0,'rgba(255,150,60,.28)'],[1,'rgba(255,150,60,0)']])}})();
+
+/* ---------- auto-play: the hero gathers, explores, builds and defends on its own (for long unattended test runs) ---------- */
+const AU={on:false,path:[],tgt:null,mode:'',think:0,act:false,buildT:3,expT:20,lx:0,ly:0,stuck:0,lock:null,endT:0};
+function autoToggle(){AU.on=!AU.on;AU.path=[];AU.tgt=null;AU.mode='';const b=$('ba');b.classList.toggle('on',AU.on);b.setAttribute('aria-pressed',AU.on);
+  toast(AU.on?'Chơi tự động: BẬT. Nhân vật tự khai thác, khám phá, xây và đánh quái':'Chơi tự động: TẮT','good','auto');
+  if(AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>AU.lock=l).catch(()=>{});else if(AU.lock){AU.lock.release().catch(()=>{});AU.lock=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>AU.lock=l).catch(()=>{})});
+const tileC=i=>({x:(i%MW+.5)*TS,y:(((i/MW)|0)+.5)*TS});
+function autoPath(goal,n){const r=bfs(pl.x,pl.y,goal,n||5200);AU.path=r?r.path:[];return r}
+function autoBuild(){
+  const pop=vils.length+guards.length,cnt=t=>blds.filter(b=>b.t===t).length,list=[];
+  if(st.f<12+pop*2&&cnt('farm')<3+day)list.push('farm');
+  if(cnt('house')<Math.min(10,2+day*1.5))list.push('house');
+  if(cnt('fire')<Math.min(4,1+day))list.push('fire');
+  if(cnt('tower')<2+day)list.push('tower');
+  if(day>=2&&cnt('barracks')<Math.min(3,day-1))list.push('barracks');
+  if(cnt('mine')<3)list.push('mine');
+  if(st.c>=4&&cnt('mage')<2+Math.floor(day/2))list.push('mage');
+  if(cnt('wwall')+cnt('swall')<day*6)list.push(st.s>st.w?'swall':'wwall');
+  for(const t of list){const d=BT[t];if(!afford(d.cost))continue;
+    for(let k=0;k<60;k++){let tx,ty;
+      if(t==='mine'){const i=Math.floor(Math.random()*MW*MW);if(!ore[i]||!seen[i])continue;tx=i%MW;ty=(i/MW)|0}
+      else{const a=Math.random()*TAU,rd=t==='wwall'||t==='swall'?8+Math.random()*1.5:3+Math.random()*7;tx=Math.floor(MC+Math.cos(a)*rd);ty=Math.floor(MC+Math.sin(a)*rd)}
+      if(!canPlace(t,tx,ty))continue;
+      for(const k2 in d.cost)st[k2]-=d.cost[k2];const b=placeB(t,tx,ty);if(t==='wwall'||t==='swall')ev('wall');snd(t==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);return true}}
+  return false}
+function autoTick(dt){
+  AU.act=false;if(!pl.alive){AU.path=[];return null}
+  /* fight: enemies near the hero, or near the keep at night */
+  let e=null,bd=1e9;for(const o of ens){const d=Math.hypot(o.x-pl.x,o.y-pl.y),k=Math.hypot(o.x-keep.x,o.y-keep.y);if((d<110||(phase==='night'&&k<200))&&d<bd){bd=d;e=o}}
+  if(e){AU.mode='fight';AU.path=[];let n=0;for(const o of ens)if(Math.hypot(o.x-pl.x,o.y-pl.y)<58)n++;if(n>=3&&st.c>=2&&spellCd<=0)castSpell();
+    if(bd<e.r+14){AU.act=true;return null}const l=bd||1;return{x:(e.x-pl.x)/l,y:(e.y-pl.y)/l}}
+  if(AU.mode==='fight')AU.mode='';
+  if(phase==='night'||phaseT<6&&phase==='day'){const gx=keep.x,gy=keep.y+2.3*TS,d=Math.hypot(gx-pl.x,gy-pl.y);AU.path=[];AU.mode='';if(d<10)return null;return{x:(gx-pl.x)/d,y:(gy-pl.y)/d}}
+  if((AU.buildT-=dt)<=0){AU.buildT=4;autoBuild()}
+  /* stuck: re-plan */
+  if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5){if((AU.stuck+=dt)>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
+  if(!AU.path.length&&AU.mode==='gather'&&AU.tgt&&res.includes(AU.tgt)&&!(AU.tgt.t==='bush'&&AU.tgt.ber<=0)){const r=AU.tgt,d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<20){pl.yaw=Math.atan2(r.y-pl.y,r.x-pl.x);AU.act=true;return null}return{x:(r.x-pl.x)/d,y:(r.y-pl.y)/d}}
+  if(!AU.path.length){
+    AU.tgt=null;
+    if((AU.expT-=dt)<=0){AU.expT=35+Math.random()*25;AU.mode='explore';if(autoPath(i=>{if(!seen[i]||Math.random()>.12)return null;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!seen[j])return 1}return null}))return autoStep()}
+    if(chest&&Math.random()<.3){const ci=idx(chest.tx,chest.ty);AU.mode='chest';if(autoPath(i=>i===ci?1:null,9000))return autoStep()}
+    const want=st.f<8?'f':st.s*1.5<st.w?'s':'w';AU.mode='gather';
+    const ok=r=>r&&seen[idx(r.tx,r.ty)]&&(want==='w'?r.t==='pine'||r.t==='oak':want==='s'?r.t==='rock':r.t==='bush'&&r.ber>0);
+    const r=autoPath(i=>{const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){if(!inMap(x+dx,y+dy))continue;const q=resAt[idx(x+dx,y+dy)];if(ok(q))return q}return null});
+    if(r){AU.tgt=r.g}else{AU.mode='';return null}
+  }
+  return autoStep()}
+function autoStep(){if(!AU.path.length)return null;const c=tileC(AU.path[0]),dx=c.x-pl.x,dy=c.y-pl.y,l=Math.hypot(dx,dy);if(l<3){AU.path.shift();return AU.path.length?autoStep():null}return{x:dx/l,y:dy/l}}
+/* keep testing across game over and victory */
+setInterval(()=>{if(!AU.on)return;if(state==='over'){if((AU.endT+=1)>=6){AU.endT=0;newGame();toast('Chơi tự động: bắt đầu ván mới','good','auto')}}else if(state==='win'){if((AU.endT+=1)>=4){AU.endT=0;endless=true;state='play';$('ov').classList.add('hide')}}else AU.endT=0},1000);
 
 /* ---------- minimap ---------- */
 const mm=$('mm'),mg=mm.getContext('2d');let mmT=0;
@@ -1271,7 +1325,7 @@ function audioTick(dt){
 setTimeout(preAudio,0);setTimeout(prewarmSprites,0);
 /* silent crash note: a small heartbeat every 3 s while playing; if the page was killed, the next title screen says where */
 function hbInfo(){let px=0,n=0;for(const k in M){for(const m of [].concat(M[k]))if(m&&m.sheet){n++;px+=m.sheet.width*m.sheet.height;if(m.fsheet){n++;px+=m.fsheet.width*m.fsheet.height}}}
-  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+(A.X?'/'+A.X.ac.state:'')+(audioOff()?' TẮT':'')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length+' · khung '+Math.round(ema)+'ms, khựng '+DG.stall+(DG.maxGap?' tối đa '+Math.round(DG.maxGap)+'ms ('+DG.worst.split(' · ')[0]+')':'')+' · mở '+seen.reduce((a,b)=>a+b,0)+' ô · trang chạy '+Math.round(performance.now()/1000)+'s'}
+  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+(A.X?'/'+A.X.ac.state:'')+(audioOff()?' TẮT':'')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length+' · khung '+Math.round(ema)+'ms, khựng '+DG.stall+(DG.maxGap?' tối đa '+Math.round(DG.maxGap)+'ms ('+DG.worst.split(' · ')[0]+')':'')+' · mở '+seen.reduce((a,b)=>a+b,0)+' ô · trang chạy '+Math.round(performance.now()/1000)+'s'+(AU.on?' · tự động':'')}
 setInterval(()=>{try{const o=state==='play'?{ts:Date.now(),s:hbInfo()}:null,old=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');
   if(o)localStorage.setItem('lanhdia_hb',JSON.stringify(o));else if(old&&!old.ok){old.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(old))}}catch(e){}},3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
@@ -1300,7 +1354,7 @@ function onCvDown(e){
 addEventListener('pointerup',()=>{actHeld=false});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=clamp(zoomMul*(e.deltaY>0?.9:1.1),.55,1.8)},{passive:false});
 const holdBtn=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on()});['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,off))};
-holdBtn($('rl'),()=>rotBtn=-1,()=>rotBtn=0);holdBtn($('rr'),()=>rotBtn=1,()=>rotBtn=0);holdBtn($('act'),()=>actBtn=true,()=>actBtn=false);$('spell').addEventListener('pointerdown',e=>{e.preventDefault();castSpell()});
+holdBtn($('rl'),()=>rotBtn=-1,()=>rotBtn=0);holdBtn($('rr'),()=>rotBtn=1,()=>rotBtn=0);holdBtn($('act'),()=>actBtn=true,()=>actBtn=false);$('ba').onclick=autoToggle;$('spell').addEventListener('pointerdown',e=>{e.preventDefault();castSpell()});
 {const J=$('joy'),K=J.querySelector('i');let id=null;
   const upd=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/48,y=(e.clientY-r.top-r.height/2)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;K.style.transform=`translate(${x*40}px,${y*40}px)`};
   J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);upd(e)});J.addEventListener('pointermove',e=>{if(e.pointerId===id)upd(e)});
@@ -1312,7 +1366,7 @@ document.addEventListener('visibilitychange',()=>{if(A.X){if(document.hidden)A.X
 const sndUI=()=>{$('bm').classList.toggle('off',!A.on.m);$('bs').classList.toggle('off',!A.on.s);$('bm').setAttribute('aria-pressed',A.on.m);$('bs').setAttribute('aria-pressed',A.on.s)};
 const togM=()=>{A.on.m=!A.on.m;busGain();sndUI()},togS=()=>{A.on.s=!A.on.s;busGain();sndUI()};
 $('bm').onclick=togM;$('bs').onclick=togS;sndUI();
-addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS()});
+addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS();if(e.code==='KeyP'&&state==='play')autoToggle()});
 
 /* ---------- boot ---------- */
 /* only reallocate canvases when their size really changes: iOS fires resize often, and each reallocation costs memory */
