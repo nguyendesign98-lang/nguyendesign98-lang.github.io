@@ -945,7 +945,7 @@ function scheduleBar(X,o,t,mood,bar,ob){
    Every sound effect, ambient call and music loop is rendered ahead of time into a buffer with an OfflineAudioContext
    (rendering runs off the main thread). During play each sound is one buffer source + gain (+ panner), so the live
    audio graph stays tiny: building lots of nodes per sound made iPhone stall for seconds. */
-const A={X:null,on:{m:true,s:true},last:{},mus:{mood:undefined,srcs:[]},amb:{}};
+const A={X:null,W:null,mode:null,bus:{},on:{m:true,s:true},last:{},mus:{mood:undefined,srcs:[]},amb:{}};
 try{const s=JSON.parse(localStorage.getItem('lanhdia_audio')||'null');if(s)A.on=s}catch(e){}
 const KEYSND=new Set(['horn','bell','victory','defeat','die','respawn','treeFall','bBreak','alarm','recruit','arrive','error','click','select','build','ignite','demolish','repair']);
 const LIM={recruit:.5,arrive:.5,step:.2,produce:.25,arrow:.06,arrowHit:.04,hit:.03,clang:.05,bHitWood:.08,bHitStone:.08,howl:2.5,growl:2,rattleFar:1.5,stomp:.25,alarm:6,starve:5,bite:.1,rattle:.1,club:.15,error:.25,swing:.08,chop:.05,mine:.05,eat:.1};
@@ -967,7 +967,9 @@ const AMBFX={
   a_crk:(X,o,t)=>{const f=4100+Math.random()*500;for(let i=0;i<3;i++)O(X,o,t+i*.045,{f,v:.012,d:.025})},
   a_owl:(X,o,t)=>{O(X,o,t,{f:390,f2:360,v:.05,a:.05,d:.3,rv:.6});O(X,o,t+.45,{f:380,f2:340,v:.05,a:.05,h:.15,d:.4,rv:.6})},
 };
-const CRACK=X=>{for(let i=0;i<56;i++)N(X,X.out,Math.random()*3.9,{ft:'highpass',f:2200+Math.random()*2500,v:.06+Math.random()*.1,d:.012+Math.random()*.02})};
+const WIND=X=>{const s=X.ac.createBufferSource(),f=X.ac.createBiquadFilter(),g=X.ac.createGain();s.buffer=X.noise;s.loop=true;f.type='bandpass';f.Q.value=.6;
+  f.frequency.setValueAtTime(380,0);for(let i=1;i<=4;i++)f.frequency.linearRampToValueAtTime(i%2?560:200,i*4);g.gain.value=.045;s.connect(f);f.connect(g);g.connect(X.out);s.start(0);s.stop(16.5)};
+const CRACK=X=>{const s=X.ac.createBufferSource(),f=X.ac.createBiquadFilter(),g=X.ac.createGain();s.buffer=X.noise;s.loop=true;f.type='lowpass';f.frequency.value=380;f.Q.value=.7;g.gain.value=.12;s.connect(f);f.connect(g);g.connect(X.out);s.start(0);s.stop(4.5);for(let i=0;i<56;i++)N(X,X.out,Math.random()*3.9,{ft:'highpass',f:2200+Math.random()*2500,v:.06+Math.random()*.1,d:.012+Math.random()*.02})};
 const LONG={horn:6,victory:5,defeat:5,bell:5,alarm:3,respawn:3,howl:4,bruteDie:3,die:3,treeFall:3,bBreak:3,recruit:3};
 async function preAudio(){
   if(!(window.OfflineAudioContext||window.webkitOfflineAudioContext))return;
@@ -978,37 +980,82 @@ async function preAudio(){
   jobs.push(()=>bakeLoop('m_day','day'));
   for(const k in SFX)if(!first.includes(k))jobs.push(()=>bakeFx(k,SFX[k],LONG[k]&&LONG[k]>=5?1:3,LONG[k]||2));
   for(const k in AMBFX)jobs.push(()=>bakeFx(k,AMBFX[k],4,2));
-  jobs.push(async()=>{const b=await renderOff(4,CRACK,SR_FX);BUF.a_fire=[{d:b.getChannelData(0).slice(),sr:b.sampleRate}]});
+  const loopBake=async(k,len,fn)=>{const b=await renderOff(len+.5,fn,SR_FX),d=b.getChannelData(0),n=Math.round(len*b.sampleRate),o=d.slice(0,n),x=Math.round(.3*b.sampleRate);
+    for(let i=0;i<x;i++){const t=i/x;o[i]=o[i]*t+d[n+i]*(1-t)}BUF[k]=[{d:o,sr:b.sampleRate}]};
+  jobs.push(()=>loopBake('a_fire',4,CRACK),()=>loopBake('a_wind',16,WIND));
   jobs.push(()=>bakeLoop('m_night','night'),()=>bakeLoop('m_war','night',true));
   for(const j of jobs){try{await j()}catch(e){}await pause()}
 }
-function getBuf(key){const X=A.X,c=BUF[key];if(!X||!c||!c.length)return null;const v=c[Math.floor(Math.random()*c.length)];
+/* playback. Preferred: one AudioWorklet mixer that holds every baked buffer and mixes voices itself, so during play
+   no audio nodes are created and no AudioParam automation is queued (both made iPhone stall). Fallback: buffer nodes. */
+const WK=`class Mix extends AudioWorkletProcessor{
+constructor(){super();this.b={};this.v=[];this.bus={musA:[1,1,.1],musB:[0,0,.1],mus:[.5,.5,.1],sfx:[.9,.9,.05],amb:[.7,.7,.1]};this.port.onmessage=e=>{for(const m of e.data)this.msg(m)}}
+msg(d){
+ if(d.t==='buf'){this.b[d.k]={d:d.d,sr:d.sr};return}
+ if(d.t==='bus'){const g=this.bus[d.b];if(g){g[1]=d.to;g[2]=d.tc}return}
+ if(d.t==='gain'||d.t==='stop'){for(const x of this.v)if(x.id===d.id){x.tg=d.t==='stop'?0:d.to;x.tc=d.tc;x.end=d.t==='stop'}return}
+ if(d.t==='play'){const B=this.b[d.k];if(!B)return;let pos=(d.off||0)*B.sr;
+  if(d.sync!=null){const o=this.v.find(x=>x.id===d.sync);if(o)pos=o.pos*(B.d.length/o.B.d.length)}
+  if(this.v.length>=48){const i=this.v.findIndex(x=>!x.loop);this.v.splice(i>=0?i:0,1)}
+  const a=((d.pan||0)+1)*Math.PI/4;
+  this.v.push({id:d.id,B,pos:pos%B.d.length,loop:!!d.loop,bus:d.bus,l:Math.cos(a)*Math.SQRT2,r:Math.sin(a)*Math.SQRT2,g:d.fin?0:d.vol,tg:d.vol,tc:d.fin||.05,end:false})}}
+process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,bt=n/sampleRate;L.fill(0);if(R!==L)R.fill(0);
+ for(const k in this.bus){const g=this.bus[k];g[0]+=(g[1]-g[0])*(1-Math.exp(-bt/Math.max(.005,g[2])))}
+ const mus=this.bus.mus[0];
+ for(let j=this.v.length-1;j>=0;j--){const x=this.v[j];x.g+=(x.tg-x.g)*(1-Math.exp(-bt/Math.max(.005,x.tc)));
+  if(x.end&&x.g<1e-4){this.v.splice(j,1);continue}
+  const bg=this.bus[x.bus]?this.bus[x.bus][0]*(x.bus==='musA'||x.bus==='musB'?mus:1):1,G=x.g*bg;
+  const d=x.B.d,len=d.length,st=x.B.sr/sampleRate,gl=G*x.l,gr=G*x.r;let p=x.pos,done=false;
+  if(G>1e-5){for(let i=0;i<n;i++){const k=p|0,f=p-k;let s=d[k];const k2=k+1<len?k+1:(x.loop?0:k);s+= (d[k2]-s)*f;L[i]+=s*gl;if(R!==L)R[i]+=s*gr;p+=st;if(p>=len){if(x.loop)p-=len;else{done=true;break}}}}
+  else{p+=st*n;if(p>=len){if(x.loop)p%=len;else done=true}}
+  x.pos=p;if(done)this.v.splice(j,1)}
+ return true}}
+registerProcessor('mix',Mix);`;
+let VID=0;
+function wkPost(m){(A.wq||(A.wq=[])).push(m)}
+function wkFlush(){if(A.W&&A.wq&&A.wq.length){A.W.port.postMessage(A.wq);A.wq=[]}}
+function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.forEach((v,i)=>{A.W.port.postMessage([{t:'buf',k:k+'#'+i,d:v.d,sr:v.sr}],[v.d.buffer]);v.d=null})}}
+async function startWorklet(){const X=A.X,ac=X.ac;if(!ac.audioWorklet||!window.AudioWorkletNode)return;
+  try{let ok=false;for(const url of [URL.createObjectURL(new Blob([WK],{type:'application/javascript'})),'data:application/javascript;charset=utf-8,'+encodeURIComponent(WK)]){try{await ac.audioWorklet.addModule(url);ok=true;break}catch(e){}}
+    if(!ok)throw new Error('worklet');
+    const w=new AudioWorkletNode(ac,'mix',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});w.connect(X.out);A.W=w;A.mode='mix';
+    wkPost({t:'bus',b:'mus',to:A.on.m?.5:0,tc:.05});wkPost({t:'bus',b:'sfx',to:A.on.s?.9:0,tc:.05});wkPost({t:'bus',b:'amb',to:A.on.s?.7:0,tc:.05});syncBufs()}
+  catch(e){A.mode='nodes'}}
+function getBuf(key){const X=A.X,c=BUF[key];if(!X||!c||!c.length||c.sent)return null;const v=c[Math.floor(Math.random()*c.length)];
   if(!v.b){v.b=X.ac.createBuffer(1,v.d.length,v.sr);v.b.getChannelData(0).set(v.d);v.d=null}return v.b}
-function playBuf(key,dest,vol,pan,when,loop,offset){const X=A.X,b=getBuf(key);if(!b)return null;const ac=X.ac;
-  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=!!loop;g.gain.value=vol;s.connect(g);let pn=null;
-  if(pan&&ac.createStereoPanner){pn=ac.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(dest)}else g.connect(dest);
-  s.onended=()=>{s.disconnect();g.disconnect();if(pn)pn.disconnect()};s.start(when,offset||0);return{s,g}}
+/* play(key,bus,vol,pan,{loop,fin,sync}) -> handle */
+function play(key,bus,vol,pan,o={}){const X=A.X,c=BUF[key];if(!X||!c)return null;
+  if(A.W){if(!c.sent)return null;const id=++VID;wkPost({t:'play',id,k:key+'#'+Math.floor(Math.random()*c.length),bus,vol,pan,loop:o.loop,fin:o.fin,sync:o.sync&&o.sync.id});return{id,vol}}
+  if(A.mode!=='nodes')return null;
+  const b=getBuf(key);if(!b)return null;const ac=X.ac,when=ac.currentTime+.01;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=!!o.loop;g.gain.value=o.fin?0:vol;s.connect(g);let pn=null;
+  if(pan&&ac.createStereoPanner){pn=ac.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(X[bus])}else g.connect(X[bus]);
+  if(o.fin)g.gain.setTargetAtTime(vol,when,o.fin);
+  let off=0;if(o.sync&&o.sync.t0!=null){const L=b.duration;off=((when-o.sync.t0)%L+L)%L}
+  s.onended=()=>{s.disconnect();g.disconnect();if(pn)pn.disconnect()};s.start(when,off);return{s,g,t0:when-off,vol}}
+function hGain(h,to,tc){if(!h||Math.abs((h.cur??h.vol)-to)<.01)return;h.cur=to;
+  if(h.id)wkPost({t:'gain',id:h.id,to,tc});else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(to,t,tc)}}
+function hStop(h,tc){if(!h)return;if(h.id)wkPost({t:'stop',id:h.id,tc});else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,tc);h.s.stop(t+tc*6)}}
+function busSet(b,to,tc){const X=A.X;if(!X||A.bus[b]===to)return;A.bus[b]=to;
+  if(A.W)wkPost({t:'bus',b,to,tc});else{const t=X.ac.currentTime;X[b].gain.cancelScheduledValues(t);X[b].gain.setTargetAtTime(to,t,tc)}}
 function audioInit(){
   if(A.X){if(A.X.ac.state!=='running')A.X.ac.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{A.X=mkGraph(new AC())}catch(e){return}
-  const X=A.X,ac=X.ac;
+  const X=A.X;A.bus={};A.mode='wait';
   X.mus.gain.value=A.on.m?.5:0;X.sfx.gain.value=A.on.s?.9:0;X.amb.gain.value=A.on.s?.7:0;
-  const loop=(ft,f,q,v)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=X.noise;s.loop=true;fl.type=ft;fl.frequency.value=f;fl.Q.value=q;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(X.amb);s.start();return{fl,g}}
-  A.amb.wind=loop('bandpass',380,.6,.045);
-  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=180;lfo.connect(lg);lg.connect(A.amb.wind.fl.frequency);lfo.start();
-  A.amb.fire=loop('lowpass',380,.7,0);A.amb.crack=null;
   A.amb.bird=2;A.amb.crk=1;A.amb.owl=14;
+  startWorklet().then(()=>{if(!A.W)A.mode='nodes'});
 }
-function busGain(){if(!A.X)return;const t=A.X.ac.currentTime;A.X.mus.gain.setTargetAtTime(A.on.m?.5:0,t,.2);A.X.sfx.gain.setTargetAtTime(A.on.s?.9:0,t,.05);A.X.amb.gain.setTargetAtTime(A.on.s?.7:0,t,.2);try{localStorage.setItem('lanhdia_audio',JSON.stringify(A.on))}catch(e){}}
+function busGain(){if(!A.X)return;busSet('mus',A.on.m?.5:0,.2);busSet('sfx',A.on.s?.9:0,.05);busSet('amb',A.on.s?.7:0,.2);try{localStorage.setItem('lanhdia_audio',JSON.stringify(A.on))}catch(e){}}
 function snd(name,x,y,vol=1,panOnly){
-  const X=A.X;if(!X||!A.on.s||!BUF[name]||X.ac.state!=='running')return;const ac=X.ac,now=ac.currentTime;
+  const X=A.X;if(!X||!A.on.s||!BUF[name]||X.ac.state!=='running')return;const now=X.ac.currentTime;
   if(A.last[name]&&now-A.last[name]<(LIM[name]||.02))return;
   A.vo=(A.vo||[]).filter(t=>t>now);if(A.vo.length>=(Q<2?10:16)&&!KEYSND.has(name))return;
   let g=vol,pan=0;
   if(x!=null){const p=w2s(x,y);pan=clamp((p.x-W/2)/(W*.6),-.85,.85);if(!panOnly){g*=clamp(1.15-Math.hypot(x-camX,y-camY)/320,0,1);if(g<.03)return}}
   A.last[name]=now;A.vo.push(now+.6);
-  const t0=performance.now();playBuf(name,X.sfx,g,pan,now+.005);DG.snd+=performance.now()-t0;DG.nodes++;
+  const t0=performance.now();play(name,'sfx',g,pan);DG.snd+=performance.now()-t0;DG.nodes++;
 }
 const sndDir=(n,x,y,v=.55)=>snd(n,x,y,v,true);
 function curMood(){
@@ -1017,33 +1064,34 @@ function curMood(){
 }
 /* music: one looping buffer per mood (crossfaded on change); at night the battle loop runs in step underneath, faded in by intensity */
 function musicTick(mood){
-  const X=A.X,ac=X.ac,now=ac.currentTime,M_=A.mus,want=A.on.m?mood:null;
-  if(want!==M_.mood){M_.mood=want;
-    for(const o of M_.srcs){o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1.8);o.s.stop(now+1.9)}
-    M_.srcs=[];M_.main=M_.war=null}
+  const M_=A.mus,want=A.on.m?mood:null;
+  if(want!==M_.mood){M_.mood=want;for(const h of M_.srcs)hStop(h,.6);M_.srcs=[];M_.main=M_.war=null}
   if(!want)return;
   const key='m_'+want;
-  if(!M_.main&&BUF[key]){const when=now+.05,o=playBuf(key,X.musA,0,0,when,true);if(o){o.g.gain.setValueAtTime(0,when);o.g.gain.linearRampToValueAtTime(1,when+(M_.srcs.length||M_.t0?2:.6));M_.main=o;M_.t0=when;M_.len=o.s.buffer.duration;M_.srcs.push(o)}}
-  if(want==='night'&&M_.main&&!M_.war&&BUF.m_war){const when=now+.05,off=((when-M_.t0)%M_.len+M_.len)%M_.len,o=playBuf('m_war',X.musB,1,0,when,true,off);if(o){M_.war=o;M_.srcs.push(o)}}
+  if(!M_.main&&BUF[key]){const h=play(key,'musA',1,0,{loop:true,fin:M_.first?.7:.2});if(h){M_.first=1;M_.main=h;M_.srcs.push(h)}}
+  if(want==='night'&&M_.main&&!M_.war&&BUF.m_war){const h=play('m_war','musB',1,0,{loop:true,sync:M_.main});if(h){M_.war=h;M_.srcs.push(h)}}
 }
 function audioTick(dt){
-  const X=A.X;if(!X||X.ac.state!=='running')return;const ac=X.ac,now=ac.currentTime,M_=A.mus;
+  const X=A.X;if(!X||X.ac.state!=='running'||A.mode==='wait')return;const M_=A.mus;
+  if(A.W)syncBufs();
   const mood=curMood();
   /* battle layer: fades in while enemies are near; stays up 8 s after the last nearby enemy */
   let hot=false;if(state==='play'&&phase==='night')for(const e of ens)if(Math.hypot(e.x-pl.x,e.y-pl.y)<220||Math.hypot(e.x-keep.x,e.y-keep.y)<190){hot=true;break}
   M_.hold=hot?8:Math.max(0,(M_.hold||0)-dt);
   const tg=mood==='night'&&M_.hold>0?1:0;
-  if(tg!==M_.tg){M_.tg=tg;X.musB.gain.cancelScheduledValues(now);X.musB.gain.setValueAtTime(X.musB.gain.value,now);X.musB.gain.setTargetAtTime(tg,now,tg?1.3:2.6);X.musA.gain.cancelScheduledValues(now);X.musA.gain.setTargetAtTime(tg?.72:1,now,2.2)}
+  if(tg!==M_.tg){M_.tg=tg;busSet('musB',tg,tg?1.3:2.6);busSet('musA',tg?.72:1,2.2)}
   musicTick(mood);
-  if(!A.on.s)return;
-  const dk=state==='play'?darkness():state==='title'?.72:0;
-  let fp=0;for(const b of blds)if(b.t==='fire'){const d=Math.hypot(b.x-camX,b.y-camY);fp=Math.max(fp,clamp(1-d/180,0,1))}
-  A.amb.fire.g.gain.setTargetAtTime(fp*.12,now,.3);
-  if(!A.amb.crack&&BUF.a_fire)A.amb.crack=playBuf('a_fire',X.amb,0,0,now+.05,true);
-  if(A.amb.crack)A.amb.crack.g.gain.setTargetAtTime(fp,now,.3);
-  if((A.amb.bird-=dt)<=0){A.amb.bird=2+Math.random()*5;if(dk<.35)playBuf('a_bird',X.amb,1-dk,Math.random()*1.6-.8,now+.01)}
-  if((A.amb.crk-=dt)<=0){A.amb.crk=.35+Math.random()*.9;if(dk>.5)playBuf('a_crk',X.amb,dk,0,now+.01)}
-  if((A.amb.owl-=dt)<=0){A.amb.owl=16+Math.random()*16;if(dk>.7)playBuf('a_owl',X.amb,1,0,now+.01)}
+  if(A.on.s){
+    const dk=state==='play'?darkness():state==='title'?.72:0;
+    let fp=0;for(const b of blds)if(b.t==='fire'){const d=Math.hypot(b.x-camX,b.y-camY);fp=Math.max(fp,clamp(1-d/180,0,1))}
+    if(!A.amb.wind&&BUF.a_wind)A.amb.wind=play('a_wind','amb',1,0,{loop:true,fin:1});
+    if(!A.amb.crack&&BUF.a_fire)A.amb.crack=play('a_fire','amb',0,0,{loop:true});
+    if(A.amb.crack)hGain(A.amb.crack,Math.round(fp*20)/20,.3);
+    if((A.amb.bird-=dt)<=0){A.amb.bird=2+Math.random()*5;if(dk<.35)play('a_bird','amb',1-dk,Math.random()*1.6-.8)}
+    if((A.amb.crk-=dt)<=0){A.amb.crk=.35+Math.random()*.9;if(dk>.5)play('a_crk','amb',dk,0)}
+    if((A.amb.owl-=dt)<=0){A.amb.owl=16+Math.random()*16;if(dk>.7)play('a_owl','amb',1,0)}
+  }
+  wkFlush();
 }
 setTimeout(preAudio,0);
 
