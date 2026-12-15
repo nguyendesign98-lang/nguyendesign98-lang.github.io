@@ -171,23 +171,28 @@ function bake(v){
     }
     has.push(any)}
   g.putImageData(im,0,0);
-  return{w:v.w,d:v.d,h:v.h,st,has,S:Math.ceil(Math.hypot(v.w,v.d))+2,sheet:null,done:new Uint8Array(96),fsheet:null,fdone:new Uint8Array(96)};
+  return{w:v.w,d:v.d,h:v.h,st,has,S:Math.ceil(Math.hypot(v.w,v.d))+2,sheet:null,fsheet:null};
 }
 const NA=96,COLS=12;
-function spr(m,a){
-  let k=Math.round(a/TAU*NA)%NA;if(k<0)k+=NA;
-  const cw=m.S,ch=m.S+m.h,sx=(k%COLS)*cw,sy=Math.floor(k/COLS)*ch;
-  if(!m.sheet){m.sheet=document.createElement('canvas');m.sheet.width=cw*COLS;m.sheet.height=ch*Math.ceil(NA/COLS);m.sg=m.sheet.getContext('2d');m.sg.imageSmoothingEnabled=false}
-  if(!m.done[k]){m.done[k]=1;const g=m.sg,an=k/NA*TAU,cs=Math.cos(an),sn=Math.sin(an);
+/* each model's 96 rotations are drawn into its sheet all at once, then the sheet is never touched again: on iPhone,
+   drawing from a canvas that keeps changing makes the browser re-copy the whole sheet, which piled up memory until the page was killed */
+function bakeSheet(m){const cw=m.S,ch=m.S+m.h,c=document.createElement('canvas');c.width=cw*COLS;c.height=ch*Math.ceil(NA/COLS);const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  for(let k=0;k<NA;k++){const sx=(k%COLS)*cw,sy=Math.floor(k/COLS)*ch,an=k/NA*TAU,cs=Math.cos(an),sn=Math.sin(an);
     g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(sx,sy,cw,ch);g.clip();
     for(let z=0;z<m.h;z++){if(!m.has[z])continue;g.setTransform(cs,sn,-sn,cs,sx+m.S/2,sy+m.S/2+m.h-z);g.drawImage(m.st,0,z*m.d,m.w,m.d,-m.w/2,-m.d/2,m.w,m.d)}
     g.restore()}
-  return{img:m.sheet,sx,sy,w:cw,h:ch,m,k};
+  m.sheet=c}
+function spr(m,a){
+  let k=Math.round(a/TAU*NA)%NA;if(k<0)k+=NA;
+  const cw=m.S,ch=m.S+m.h;if(!m.sheet)bakeSheet(m);
+  return{img:m.sheet,sx:(k%COLS)*cw,sy:Math.floor(k/COLS)*ch,w:cw,h:ch,m,k};
 }
 function sprFlash(r){const m=r.m;
-  if(!m.fsheet){m.fsheet=document.createElement('canvas');m.fsheet.width=m.sheet.width;m.fsheet.height=m.sheet.height;m.fg=m.fsheet.getContext('2d')}
-  if(!m.fdone[r.k]){m.fdone[r.k]=1;const g=m.fg;g.globalCompositeOperation='source-over';g.clearRect(r.sx,r.sy,r.w,r.h);g.drawImage(m.sheet,r.sx,r.sy,r.w,r.h,r.sx,r.sy,r.w,r.h);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(r.sx,r.sy,r.w,r.h)}
+  if(!m.fsheet){const c=document.createElement('canvas');c.width=m.sheet.width;c.height=m.sheet.height;const g=c.getContext('2d');g.drawImage(m.sheet,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);m.fsheet=c}
   return m.fsheet}
+/* bake every sheet in the background while the title screen shows, a few at a time */
+function prewarmSprites(){const L=[];for(const k in M){const v=M[k];if(Array.isArray(v))L.push(...v);else if(v&&v.st)L.push(v)}
+  const step=()=>{const t=performance.now();while(L.length&&performance.now()-t<12){const m=L.shift();if(m&&m.st&&!m.sheet)bakeSheet(m)}if(L.length)setTimeout(step,30)};setTimeout(step,200)}
 
 /* ---------- palette & models ---------- */
 const P={pn1:C('#2d5a3a'),pn2:C('#234838'),pn3:C('#3c7147'),g1:C('#3f7b33'),g2:C('#2f6430'),g3:C('#58953f'),trunk:C('#6b4426'),
@@ -1097,7 +1102,11 @@ function audioTick(dt){
   }
   wkFlush();
 }
-setTimeout(preAudio,0);
+setTimeout(preAudio,0);setTimeout(prewarmSprites,0);
+/* crash breadcrumb: a heartbeat every 3 s; if the page was killed (no clean exit), the next load shows where it stopped */
+setTimeout(()=>{try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb&&!hb.ok&&Date.now()-hb.ts<3600e3){DG.err='Lần trước game bị tắt đột ngột: '+hb.s;diag();setTimeout(()=>{if(DG.err&&DG.err.startsWith('Lần trước')){DG.err=null;diag()}},20000)}}catch(e){}},0);
+setInterval(()=>{if(state!=='play'){try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb&&!hb.ok){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}return}try{localStorage.setItem('lanhdia_hb',JSON.stringify({ts:Date.now(),s:(phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s, '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình, chất lượng '+Q+(performance.memory?', '+Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'')}))}catch(e){}},3000);
+addEventListener('pagehide',()=>{try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;
@@ -1146,7 +1155,7 @@ let last=performance.now();
 /* each stage guarded on its own so one failing system can't freeze the picture; errors and stalls are shown in #diag */
 const DG={err:null,stall:0,maxGap:0,worst:'',snd:0,nodes:0,ev:0,cur:{},prev:{}};
 function diag(){const el=$('diag');if(!DG.err&&!DG.stall){el.hidden=true;return}el.hidden=false;
-  el.textContent=(DG.err?'Lỗi: '+DG.err:'')+(DG.stall?(DG.err?' · ':'')+'khựng '+DG.stall+' lần, lâu nhất '+(DG.maxGap/1000).toFixed(1)+'s · '+DG.worst:'')}
+  el.textContent=(DG.err?(DG.err.startsWith('Lần trước')?'':'Lỗi: ')+DG.err:'')+(DG.stall?(DG.err?' · ':'')+'khựng '+DG.stall+' lần, lâu nhất '+(DG.maxGap/1000).toFixed(1)+'s · '+DG.worst:'')}
 function guard(name,f){const t=performance.now();try{f()}catch(err){if(!DG.err){DG.err=name+': '+(err&&err.message||err)+' '+((err&&err.stack||'').split('\n')[1]||'').trim().slice(-40);diag()}}DG.cur[name]=performance.now()-t}
 let rafQ=false,fb=false,lastWall=performance.now();
 function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw)/1000);last=now;lastWall=performance.now();
