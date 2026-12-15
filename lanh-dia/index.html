@@ -632,7 +632,7 @@ function update(dt){
       if(t){b.cd=d.rate;snd('arrow',b.x,b.y,.6);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg,sp:230,src:b})}}}
     if(b.t==='fire'){if(pl.alive&&Math.hypot(pl.x-b.x,pl.y-b.y)<42)pl.hp=Math.min(pl.max,pl.hp+4*dt);
       if(Math.random()<dt*22)parts.push({x:b.x+(Math.random()-.5)*5,y:b.y+(Math.random()-.5)*5,z:4,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,vz:14+Math.random()*12,life:.7,max:.7,col:'fire',size:1.3,g:0})}
-    if(d.every){b.pt-=dt;if(b.pt<=0){b.pt=d.every;snd('produce',b.x,b.y,.5);if(b.t==='farm')gain('f',1,b.x,b.y);else{b.pi++;gain(b.pi%2?'w':'s',1,b.x,b.y)}}}
+    if(d.every){b.pt-=dt;if(b.pt<=0){b.pt=d.every;if(b.t==='farm')gain('f',1,b.x,b.y);else{b.pi++;gain(b.pi%2?'w':'s',1,b.x,b.y)}}}
     if(b.t==='house'){const n=vils.filter(v=>v.home===b).length;if(n<2&&st.f>=5&&!nightish()){b.rt=(b.rt??4)-dt;if(b.rt<=0){b.rt=14;st.f-=5;newVil(b);snd('arrive',b.x,b.y,.7);occLabel(b,'+1 dân làng','va',40)}}}
     if(b.t==='barracks'){const n=guards.filter(g=>g.post===b).length;if(n<3&&st.f>=10){b.rt=(b.rt??6)-dt;if(b.rt<=0){b.rt=9;st.f-=10;newGuard(b);snd('recruit',b.x,b.y,.8);occLabel(b,'+1 lính','gr',40)}}}
     if(b.t==='house'&&Math.random()<dt*3){parts.push({x:b.x+(24-16),y:b.y+(10-16),z:38,vx:3,vy:-1,vz:7,life:2.2,max:2.2,col:'smoke',size:2,g:0})}
@@ -1055,10 +1055,12 @@ function snd(name,x,y,vol=1,panOnly){
   if(A.last[name]&&now-A.last[name]<(LIM[name]||.02))return;
   A.vo=(A.vo||[]).filter(t=>t>now);if(A.vo.length>=(Q<2?10:16)&&!KEYSND.has(name))return;
   let g=vol,pan=0;
-  if(x!=null){const p=w2s(x,y);pan=clamp((p.x-W/2)/(W*.6),-.85,.85);if(!panOnly){g*=clamp(1.15-Math.hypot(x-camX,y-camY)/320,0,1);if(g<.03)return}}
+  /* positional sounds are heard only near the player: full within HEAR0, silent past HEAR1. Monster calls on arrival (sndDir) carry far. */
+  if(x!=null){const p=w2s(x,y);pan=clamp((p.x-W/2)/(W*.6),-.85,.85);if(!panOnly){const lx=pl.alive?pl.x:camX,ly=pl.alive?pl.y:camY;g*=clamp((HEAR1-Math.hypot(x-lx,y-ly))/(HEAR1-HEAR0),0,1);if(g<.03)return}}
   A.last[name]=now;A.vo.push(now+.6);
   const t0=performance.now();play(name,'sfx',g,pan);DG.snd+=performance.now()-t0;DG.nodes++;
 }
+const HEAR0=64,HEAR1=144;
 const sndDir=(n,x,y,v=.55)=>snd(n,x,y,v,true);
 function curMood(){
   if(state==='title')return'title';if(state==='over')return null;if(state==='win')return'title';
