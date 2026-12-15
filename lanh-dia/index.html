@@ -984,7 +984,7 @@ async function preAudio(){
     for(let i=0;i<x;i++){const t=i/x;o[i]=o[i]*t+d[n+i]*(1-t)}BUF[k]=[{d:o,sr:b.sampleRate}]};
   jobs.push(()=>loopBake('a_fire',4,CRACK),()=>loopBake('a_wind',16,WIND));
   jobs.push(()=>bakeLoop('m_night','night'),()=>bakeLoop('m_war','night',true));
-  for(const j of jobs){try{await j()}catch(e){}await pause()}
+  let jn=0;for(const j of jobs){DG.bake='tạo âm '+(++jn)+'/'+jobs.length;try{await j()}catch(e){}await pause()}DG.bake='';
 }
 /* playback. Preferred: one AudioWorklet mixer that holds every baked buffer and mixes voices itself, so during play
    no audio nodes are created and no AudioParam automation is queued (both made iPhone stall). Fallback: buffer nodes. */
@@ -1148,7 +1148,7 @@ let rafQ=false,fb=false,lastWall=performance.now();
 function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw)/1000);last=now;lastWall=performance.now();
   if(!document.hidden&&raw<250){ema+=(raw-ema)*.05;if(ema>42&&Q>0){if((slowT+=raw)>3000){Q--;slowT=0;fastT=0;ema=30;resize()}}else{slowT=0;if(ema<36&&Q<2&&(fastT+=raw)>8000){Q++;fastT=0;resize()}}}
   else if(!document.hidden&&raw>1200&&state==='play'){DG.stall++;if(raw>DG.maxGap){DG.maxGap=raw;const p=DG.prev,f=x=>Math.round(p[x]||0);
-    DG.worst='js '+f('update')+'/'+f('audio')+'/'+f('render')+'/'+f('hud')+'ms, tiếng '+f('snd')+'ms '+(p.nodes||0)+'n, chạm '+f('ev')+'ms'}diag()}
+    DG.worst='js '+f('update')+'/'+f('audio')+'/'+f('render')+'/'+f('hud')+'ms, tiếng '+f('snd')+'ms '+(p.nodes||0)+'n, chạm '+f('ev')+'ms · '+(phase==='day'?'N':'Đ')+day+' '+Math.round(time)+'s · âm:'+(A.mode||'-')+(A.X?'/'+A.X.ac.state:'')+' · '+(/Zalo/i.test(navigator.userAgent)?'Zalo':/FBAN|FBAV|Instagram/i.test(navigator.userAgent)?'FB':/CriOS/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'app')+' · '+(DG.bake||'')}diag()}
   DG.cur={};DG.snd=0;DG.nodes=0;
   guard('update',()=>update(dt));guard('audio',()=>audioTick(dt));guard('render',render);
   guard('hud',()=>{if((mmT-=dt)<=0){drawMini();mmT=.15}updHud()});
