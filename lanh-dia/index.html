@@ -180,7 +180,7 @@ function bake(v){
   g.putImageData(im,0,0);
   return{w:v.w,d:v.d,h:v.h,st,has,S:Math.ceil(Math.hypot(v.w,v.d))+2,sheet:null,fsheet:null};
 }
-const NA=96,COLS=12;
+const NA=72,COLS=12;
 /* each model's 96 rotations are drawn into its sheet all at once, then the sheet is never touched again: on iPhone,
    drawing from a canvas that keeps changing makes the browser re-copy the whole sheet, which piled up memory until the page was killed */
 function bakeSheet(m){const cw=m.S,ch=m.S+m.h,c=document.createElement('canvas');c.width=cw*COLS;c.height=ch*Math.ceil(NA/COLS);const g=c.getContext('2d');g.imageSmoothingEnabled=false;
@@ -194,9 +194,6 @@ function spr(m,a){
   const cw=m.S,ch=m.S+m.h;if(!m.sheet)bakeSheet(m);
   return{img:m.sheet,sx:(k%COLS)*cw,sy:Math.floor(k/COLS)*ch,w:cw,h:ch,m,k};
 }
-function sprFlash(r){const m=r.m;
-  if(!m.fsheet){const c=document.createElement('canvas');c.width=m.sheet.width;c.height=m.sheet.height;const g=c.getContext('2d');g.drawImage(m.sheet,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);m.fsheet=c}
-  return m.fsheet}
 /* bake every sheet in the background while the title screen shows, a few at a time */
 function prewarmSprites(){const L=[];for(const k in M){const v=M[k];if(Array.isArray(v))L.push(...v);else if(v&&v.st)L.push(v)}
   const step=()=>{const t=performance.now();while(L.length&&performance.now()-t<12){const m=L.shift();if(m&&m.st&&!m.sheet)bakeSheet(m)}if(L.length)setTimeout(step,30)};setTimeout(step,200)}
@@ -730,7 +727,7 @@ function drawM(m,x,y,yaw,zo,flash,alpha,sc=1){
   const p=w2s(x,y),z=zoom*sc,c=spr(m,yaw-camA);
   if(alpha!=null)ctx.globalAlpha=alpha;
   const X=p.x-m.S/2*z,Y=p.y-(m.S/2+m.h+zo)*z,w=m.S*z,h=(m.S+m.h)*z;ctx.drawImage(c.img,c.sx,c.sy,c.w,c.h,X,Y,w,h);
-  if(flash>0){ctx.globalAlpha=.7;ctx.drawImage(sprFlash(c),c.sx,c.sy,c.w,c.h,X,Y,w,h)}
+  if(flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(c.img,c.sx,c.sy,c.w,c.h,X,Y,w,h);ctx.drawImage(c.img,c.sx,c.sy,c.w,c.h,X,Y,w,h);ctx.globalCompositeOperation='source-over'}
   if(alpha!=null||flash>0)ctx.globalAlpha=1}
 function hpBar(x,y,h,v,max,col){if(v>=max)return;const p=w2s(x,y,h+6),w=16*zoom;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(p.x-w/2-1,p.y-1,w+2,zoom*1.4+2);ctx.fillStyle=col;ctx.fillRect(p.x-w/2,p.y,w*Math.max(0,v/max),zoom*1.4)}
 function hoverInfo(){
@@ -1070,7 +1067,7 @@ async function preAudio(){
 const WK=`class Mix extends AudioWorkletProcessor{
 constructor(){super();this.b={};this.v=[];this.bus={musA:[1,1,.1],musB:[0,0,.1],mus:[.5,.5,.1],sfx:[.9,.9,.05],amb:[.7,.7,.1]};this.port.onmessage=e=>{for(const m of e.data)this.msg(m)}}
 msg(d){
- if(d.t==='buf'){this.b[d.k]={d:d.d,sr:d.sr};return}
+ if(d.t==='buf'){this.b[d.k]={d:d.d,sr:d.sr,sc:d.sc||1};return}
  if(d.t==='bus'){const g=this.bus[d.b];if(g){g[1]=d.to;g[2]=d.tc}return}
  if(d.t==='gain'||d.t==='stop'){for(const x of this.v)if(x.id===d.id){x.tg=d.t==='stop'?0:d.to;x.tc=d.tc;x.end=d.t==='stop'}return}
  if(d.t==='play'){const B=this.b[d.k];if(!B)return;let pos=(d.off||0)*B.sr;
@@ -1084,7 +1081,7 @@ process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,bt=n/sampleRate;L
  for(let j=this.v.length-1;j>=0;j--){const x=this.v[j];x.g+=(x.tg-x.g)*(1-Math.exp(-bt/Math.max(.005,x.tc)));
   if(x.end&&x.g<1e-4){this.v.splice(j,1);continue}
   const bg=this.bus[x.bus]?this.bus[x.bus][0]*(x.bus==='musA'||x.bus==='musB'?mus:1):1,G=x.g*bg;
-  const d=x.B.d,len=d.length,st=x.B.sr/sampleRate,gl=G*x.l,gr=G*x.r;let p=x.pos,done=false;
+  const d=x.B.d,len=d.length,st=x.B.sr/sampleRate,gl=G*x.l*x.B.sc,gr=G*x.r*x.B.sc;let p=x.pos,done=false;
   if(G>1e-5){for(let i=0;i<n;i++){const k=p|0,f=p-k;let s=d[k];const k2=k+1<len?k+1:(x.loop?0:k);s+= (d[k2]-s)*f;L[i]+=s*gl;if(R!==L)R[i]+=s*gr;p+=st;if(p>=len){if(x.loop)p-=len;else{done=true;break}}}}
   else{p+=st*n;if(p>=len){if(x.loop)p%=len;else done=true}}
   x.pos=p;if(done)this.v.splice(j,1)}
@@ -1093,7 +1090,7 @@ registerProcessor('mix',Mix);`;
 let VID=0;
 function wkPost(m){(A.wq||(A.wq=[])).push(m)}
 function wkFlush(){if(A.W&&A.wq&&A.wq.length){A.W.port.postMessage(A.wq);A.wq=[]}}
-function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.forEach((v,i)=>{A.W.port.postMessage([{t:'buf',k:k+'#'+i,d:v.d,sr:v.sr}],[v.d.buffer]);v.d=null})}}
+function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.forEach((v,i)=>{const f=v.d;let pk=1e-6;for(let j=0;j<f.length;j++){const a=f[j]<0?-f[j]:f[j];if(a>pk)pk=a}const q=new Int16Array(f.length),m=32767/pk;for(let j=0;j<f.length;j++)q[j]=Math.round(f[j]*m);A.W.port.postMessage([{t:'buf',k:k+'#'+i,d:q,sr:v.sr,sc:pk/32767}],[q.buffer]);v.d=null})}}
 async function startWorklet(){const X=A.X,ac=X.ac;if(!ac.audioWorklet||!window.AudioWorkletNode)return;
   try{let ok=false;for(const url of [URL.createObjectURL(new Blob([WK],{type:'application/javascript'})),'data:application/javascript;charset=utf-8,'+encodeURIComponent(WK)]){try{await ac.audioWorklet.addModule(url);ok=true;break}catch(e){}}
     if(!ok)throw new Error('worklet');
