@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid #f1e9d3;outline-offset:2px}
 .card p{margin:0 0 12px;color:#ddd5bd;max-width:62ch}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 16px;font-size:15px;color:var(--mut)}
 .keys b{color:var(--ink);font-weight:600}
+.crash{font:12px/1.35 system-ui,sans-serif;color:#ffb4a8;margin:10px 0 0;word-break:break-word}
 kbd{font:600 13px 'Pixelify Sans',sans-serif;background:#2a3322;border:1px solid #4a5a3b;border-bottom-width:3px;border-radius:3px;padding:0 5px;color:var(--ink)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .big{font:600 18px 'Pixelify Sans',sans-serif;padding:10px 22px;min-height:48px;border-radius:6px;border:2px solid #f08a6f;background:var(--acc);color:#fff;cursor:pointer}
@@ -140,7 +141,7 @@ kbd{font:600 13px 'Pixelify Sans',sans-serif;background:#2a3322;border:1px solid
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const lc=document.createElement('canvas'),lg=lc.getContext('2d');
-let Q=2,slowT=0,fastT=0,ema=16;
+let Q=2,slowT=0,fastT=0,ema=16,qChanges=0;
 let W=0,H=0,DPR=1,baseZoom=3,zoomMul=1;
 const TAU=Math.PI*2;
 
@@ -1174,6 +1175,15 @@ function audioTick(dt){
   wkFlush();
 }
 setTimeout(preAudio,0);setTimeout(prewarmSprites,0);
+/* silent crash note: a small heartbeat every 3 s while playing; if the page was killed, the next title screen says where */
+function hbInfo(){let px=0,n=0;for(const k in M){for(const m of [].concat(M[k]))if(m&&m.sheet){n++;px+=m.sheet.width*m.sheet.height;if(m.fsheet){n++;px+=m.fsheet.width*m.fsheet.height}}}
+  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length}
+setInterval(()=>{try{const o=state==='play'?{ts:Date.now(),s:hbInfo()}:null,old=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');
+  if(o)localStorage.setItem('lanhdia_hb',JSON.stringify(o));else if(old&&!old.ok){old.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(old))}}catch(e){}},3000);
+addEventListener('visibilitychange',()=>{if(document.hidden)try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
+addEventListener('pagehide',()=>{try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
+try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb&&!hb.ok&&Date.now()-hb.ts<6*3600e3){const el=document.createElement('p');el.className='crash';el.textContent='Lần trước game bị tắt đột ngột: '+hb.s;$('card').appendChild(el);
+  hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;
@@ -1211,7 +1221,11 @@ $('bm').onclick=togM;$('bs').onclick=togS;sndUI();
 addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS()});
 
 /* ---------- boot ---------- */
-function resize(){DPR=Math.min([1,1.5,2][Q],window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);lc.width=Math.max(1,Math.round(W*[.18,.25,.3][Q]));lc.height=Math.max(1,Math.round(H*[.18,.25,.3][Q]));ctx.imageSmoothingEnabled=false;cv.style.width=W+'px';cv.style.height=H+'px';baseZoom=clamp(Math.min(W,H)/230,1.9,3.4)}
+/* only reallocate canvases when their size really changes: iOS fires resize often, and each reallocation costs memory */
+let nResize=0;
+function resize(){DPR=Math.min([1,1.5,2][Q],window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  const cw=Math.round(W*DPR),ch=Math.round(H*DPR),lw=Math.max(1,Math.round(W*[.18,.25,.3][Q])),lh=Math.max(1,Math.round(H*[.18,.25,.3][Q]));
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;nResize++}if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}ctx.imageSmoothingEnabled=false;cv.style.width=W+'px';cv.style.height=H+'px';baseZoom=clamp(Math.min(W,H)/230,1.9,3.4)}
 addEventListener('resize',resize);resize();
 buildModels();
 genWorld(1337);keep=placeB('keep',KT,KT);computeFlow();
@@ -1225,7 +1239,7 @@ function diag(){}
 function guard(name,f){const t=performance.now();try{f()}catch(err){if(!DG.err){DG.err=name+': '+(err&&err.message||err)+' '+((err&&err.stack||'').split('\n')[1]||'').trim().slice(-40);diag()}}DG.cur[name]=performance.now()-t}
 let rafQ=false,fb=false,lastWall=performance.now();
 function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw)/1000);last=now;lastWall=performance.now();
-  if(!document.hidden&&raw<250){ema+=(raw-ema)*.05;if(ema>42&&Q>0){if((slowT+=raw)>3000){Q--;slowT=0;fastT=0;ema=30;resize()}}else{slowT=0;if(ema<36&&Q<2&&(fastT+=raw)>8000){Q++;fastT=0;resize()}}}
+  if(!document.hidden&&raw<250){ema+=(raw-ema)*.05;if(ema>42&&Q>0){if((slowT+=raw)>3000){Q--;qChanges++;slowT=0;fastT=0;ema=30;resize()}}else{slowT=0;if(ema<28&&Q<2&&qChanges<4&&(fastT+=raw)>15000){Q++;qChanges++;fastT=0;resize()}}}
   else if(!document.hidden&&raw>1200&&state==='play'){DG.stall++;if(raw>DG.maxGap){DG.maxGap=raw;const p=DG.prev,f=x=>Math.round(p[x]||0);
     DG.worst='js '+f('update')+'/'+f('audio')+'/'+f('render')+'/'+f('hud')+'ms, tiếng '+f('snd')+'ms '+(p.nodes||0)+'n, chạm '+f('ev')+'ms · '+(phase==='day'?'N':'Đ')+day+' '+Math.round(time)+'s · âm:'+(A.mode||'-')+(A.X?'/'+A.X.ac.state:'')+' · '+(/Zalo/i.test(navigator.userAgent)?'Zalo':/FBAN|FBAV|Instagram/i.test(navigator.userAgent)?'FB':/CriOS/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'app')+' · '+(DG.bake||'')}diag()}
   DG.cur={};DG.snd=0;DG.nodes=0;
