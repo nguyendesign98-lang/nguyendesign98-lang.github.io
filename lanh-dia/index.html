@@ -1208,15 +1208,18 @@ function hStop(h,tc){if(!h)return;if(h.id)wkPost({t:'stop',id:h.id,tc});else{con
 function busSet(b,to,tc){const X=A.X;if(!X||A.bus[b]===to)return;A.bus[b]=to;
   if(A.W)wkPost({t:'bus',b,to,tc});else{const t=X.ac.currentTime;X[b].gain.cancelScheduledValues(t);X[b].gain.setTargetAtTime(to,t,tc)}}
 function audioInit(){
-  if(A.X){if(A.X.ac.state!=='running')A.X.ac.resume();return}
+  if(A.X){audioRun();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{A.X=mkGraph(new AC())}catch(e){return}
   const X=A.X;A.bus={};A.mode='wait';
   X.mus.gain.value=A.on.m?.5:0;X.sfx.gain.value=A.on.s?.9:0;X.amb.gain.value=A.on.s?.7:0;
   A.amb.bird=2;A.amb.crk=1;A.amb.owl=14;
-  startWorklet().then(()=>{if(!A.W)A.mode='nodes'});
+  startWorklet().then(()=>{if(!A.W)A.mode='nodes';audioRun()});
 }
-function busGain(){if(!A.X)return;busSet('mus',A.on.m?.5:0,.2);busSet('sfx',A.on.s?.9:0,.05);busSet('amb',A.on.s?.7:0,.2);try{localStorage.setItem('lanhdia_audio',JSON.stringify(A.on))}catch(e){}}
+/* with both music and sound off the audio engine is stopped outright, not just muted */
+const audioOff=()=>!A.on.m&&!A.on.s;
+function audioRun(){if(!A.X||document.hidden)return;if(audioOff()){if(A.X.ac.state==='running')setTimeout(()=>{if(audioOff())A.X.ac.suspend()},400)}else if(A.X.ac.state!=='running')A.X.ac.resume()}
+function busGain(){if(!A.X)return;audioRun();busSet('mus',A.on.m?.5:0,.2);busSet('sfx',A.on.s?.9:0,.05);busSet('amb',A.on.s?.7:0,.2);try{localStorage.setItem('lanhdia_audio',JSON.stringify(A.on))}catch(e){}}
 function snd(name,x,y,vol=1,panOnly){
   const X=A.X;if(!X||!A.on.s||!BUF[name]||X.ac.state!=='running')return;const now=X.ac.currentTime;
   if(A.last[name]&&now-A.last[name]<(LIM[name]||.02))return;
@@ -1268,7 +1271,7 @@ function audioTick(dt){
 setTimeout(preAudio,0);setTimeout(prewarmSprites,0);
 /* silent crash note: a small heartbeat every 3 s while playing; if the page was killed, the next title screen says where */
 function hbInfo(){let px=0,n=0;for(const k in M){for(const m of [].concat(M[k]))if(m&&m.sheet){n++;px+=m.sheet.width*m.sheet.height;if(m.fsheet){n++;px+=m.fsheet.width*m.fsheet.height}}}
-  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length+' · khung '+Math.round(ema)+'ms, khựng '+DG.stall+(DG.maxGap?' tối đa '+Math.round(DG.maxGap)+'ms ('+DG.worst.split(' · ')[0]+')':'')+' · mở '+seen.reduce((a,b)=>a+b,0)+' ô · trang chạy '+Math.round(performance.now()/1000)+'s'}
+  return (phase==='day'?'Ngày ':'Đêm ')+day+', '+Math.round(time)+'s · '+vils.length+' dân, '+guards.length+' lính, '+ens.length+' quái, '+blds.length+' công trình · hạt '+parts.length+'/'+floats.length+'/'+labels.length+' · Q'+Q+' x'+qChanges+' r'+nResize+' '+cv.width+'x'+cv.height+' · ảnh '+n+' '+Math.round(px*4/1e6)+'MB · âm '+(A.mode||'-')+(A.X?'/'+A.X.ac.state:'')+(audioOff()?' TẮT':'')+' '+((A.wq||[]).length)+' · DOM '+document.getElementsByTagName('*').length+' · khung '+Math.round(ema)+'ms, khựng '+DG.stall+(DG.maxGap?' tối đa '+Math.round(DG.maxGap)+'ms ('+DG.worst.split(' · ')[0]+')':'')+' · mở '+seen.reduce((a,b)=>a+b,0)+' ô · trang chạy '+Math.round(performance.now()/1000)+'s'}
 setInterval(()=>{try{const o=state==='play'?{ts:Date.now(),s:hbInfo()}:null,old=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');
   if(o)localStorage.setItem('lanhdia_hb',JSON.stringify(o));else if(old&&!old.ok){old.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(old))}}catch(e){}},3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)try{const hb=JSON.parse(localStorage.getItem('lanhdia_hb')||'null');if(hb){hb.ok=1;localStorage.setItem('lanhdia_hb',JSON.stringify(hb))}}catch(e){}});
@@ -1305,7 +1308,7 @@ holdBtn($('rl'),()=>rotBtn=-1,()=>rotBtn=0);holdBtn($('rr'),()=>rotBtn=1,()=>rot
 $('start').onclick=newGame;
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 document.addEventListener('click',e=>{if(e.target.closest('.big,.rots button'))snd('click')});
-document.addEventListener('visibilitychange',()=>{if(A.X){if(document.hidden)A.X.ac.suspend();else A.X.ac.resume()}});
+document.addEventListener('visibilitychange',()=>{if(A.X){if(document.hidden)A.X.ac.suspend();else audioRun()}});
 const sndUI=()=>{$('bm').classList.toggle('off',!A.on.m);$('bs').classList.toggle('off',!A.on.s);$('bm').setAttribute('aria-pressed',A.on.m);$('bs').setAttribute('aria-pressed',A.on.s)};
 const togM=()=>{A.on.m=!A.on.m;busGain();sndUI()},togS=()=>{A.on.s=!A.on.s;busGain();sndUI()};
 $('bm').onclick=togM;$('bs').onclick=togS;sndUI();
