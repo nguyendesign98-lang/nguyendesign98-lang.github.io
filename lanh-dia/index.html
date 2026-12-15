@@ -360,7 +360,8 @@ const NAMES={w:'gỗ',s:'đá',f:'lương thực',c:'tinh thể'};
 const ATK={wolf:'bite',skel:'rattle',brute:'club',ghost:'chill',boss:'club'},SPW={wolf:'howl',skel:'rattleFar',brute:'growl',ghost:'wail',boss:'bossRoar'};
 let ore,seen,tiles,resAt,bAt,res,blds,ens,arrows,parts,floats,dist,keep,seed;
 let flowDirty=true,flowT=0,mmDirty=true;
-const ground=document.createElement('canvas');ground.width=ground.height=WS;
+/* ground is painted at half resolution (2x2 world pixels per texel), a quarter of the memory; each new world gets a fresh canvas instead of editing one already drawn */
+let ground=null;const GS=WS/2;
 const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=MW;
 const idx=(x,y)=>y*MW+x;
 const inMap=(x,y)=>x>=0&&y>=0&&x<MW&&y<MW;
@@ -387,10 +388,10 @@ function genWorld(s){
   paintGround(s);mmDirty=true;flowDirty=true;fogInit();
 }
 function paintGround(s){
-  const g=ground.getContext('2d'),im=g.createImageData(WS,WS),D=im.data;
+  const c=document.createElement('canvas');c.width=c.height=GS;const g=c.getContext('2d'),im=g.createImageData(GS,GS),D=im.data;
   const tAt=(px,py)=>{const tx=px>>4,ty=py>>4;return inMap(tx,ty)?tiles[idx(tx,ty)]:0};
-  for(let py=0;py<WS;py++)for(let px=0;px<WS;px++){
-    let r,gg,b;const t=tAt(px,py);
+  for(let qy=0;qy<GS;qy++)for(let qx=0;qx<GS;qx++){
+    const px=qx*2,py=qy*2;let r,gg,b;const t=tAt(px,py);
     if(t===1){
       let shore=0;for(const[ox,oy]of[[4,0],[-4,0],[0,4],[0,-4]])if(tAt(px+ox,py+oy)===0)shore=1;
       if(shore){const h=hash(px,py,3);r=190+h*20;gg=172+h*18;b=118}
@@ -404,9 +405,9 @@ function paintGround(s){
       if(dk<80+n2*26||road){const m=hash(px,py,2);r=138+m*18-n*10;gg=110+m*14-n*8;b=74+m*8;if(m<.06){r=112;gg=104;b=96}}
       else if(hash(px>>1,py>>1,9)<.005){const fc=hash(px>>1,py>>1,10);if(fc<.33){r=240;gg=228;b=210}else if(fc<.66){r=236;gg=196;b=72}else{r=196;gg=96;b=190}}
     }
-    const p=(py*WS+px)*4;D[p]=r;D[p+1]=gg;D[p+2]=b;D[p+3]=255;
+    const p=(qy*GS+qx)*4;D[p]=r;D[p+1]=gg;D[p+2]=b;D[p+3]=255;
   }
-  g.putImageData(im,0,0);
+  g.putImageData(im,0,0);ground=null;ground=c;
 }
 
 /* ---------- fog of war: unexplored land stays black until someone walks near it ---------- */
@@ -820,7 +821,7 @@ function render(){
   const k=DPR*zoom,a=k*cs,c=k*sn,b=-k*sn,d=k*cs;
   ctx.setTransform(a,b,c,d,DPR*(W/2+sx)-(a*camX+c*camY),DPR*(H/2+sy)-(b*camX+d*camY));
   ctx.imageSmoothingEnabled=false;
-  {const r=Math.hypot(W,H)/2/zoom+4,x0=Math.max(0,Math.floor(camX-r)),y0=Math.max(0,Math.floor(camY-r)),x1=Math.min(WS,Math.ceil(camX+r)),y1=Math.min(WS,Math.ceil(camY+r));if(x1>x0&&y1>y0)ctx.drawImage(ground,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0)}
+  {const r=Math.hypot(W,H)/2/zoom+4,x0=Math.max(0,Math.floor((camX-r)/2)*2),y0=Math.max(0,Math.floor((camY-r)/2)*2),x1=Math.min(WS,Math.ceil((camX+r)/2)*2),y1=Math.min(WS,Math.ceil((camY+r)/2)*2);if(x1>x0&&y1>y0)ctx.drawImage(ground,x0/2,y0/2,(x1-x0)/2,(y1-y0)/2,x0,y0,x1-x0,y1-y0)}
   // shadows
   const vr=Math.hypot(W,H)/2/zoom+70,fog=state!=='title';const vis=o=>Math.abs(o.x-camX)<vr&&Math.abs(o.y-camY)<vr&&(!fog||seenAt(o.x,o.y));
   ctx.fillStyle='rgba(10,20,5,.28)';
@@ -1154,6 +1155,7 @@ const WK=`class Mix extends AudioWorkletProcessor{
 constructor(){super();this.b={};this.v=[];this.bus={musA:[1,1,.1],musB:[0,0,.1],mus:[.5,.5,.1],sfx:[.9,.9,.05],amb:[.7,.7,.1]};this.port.onmessage=e=>{for(const m of e.data)this.msg(m)}}
 msg(d){
  if(d.t==='buf'){this.b[d.k]={d:d.d,sr:d.sr,sc:d.sc||1};return}
+ if(d.t==='del'){delete this.b[d.k];return}
  if(d.t==='bus'){const g=this.bus[d.b];if(g){g[1]=d.to;g[2]=d.tc}return}
  if(d.t==='gain'||d.t==='stop'){for(const x of this.v)if(x.id===d.id){x.tg=d.t==='stop'?0:d.to;x.tc=d.tc;x.end=d.t==='stop'}return}
  if(d.t==='play'){const B=this.b[d.k];if(!B)return;let pos=(d.off||0)*B.sr;
@@ -1223,7 +1225,7 @@ function snd(name,x,y,vol=1,panOnly){
 const HEAR0=64,HEAR1=144;
 const sndDir=(n,x,y,v=.55)=>snd(n,x,y,v,true);
 function curMood(){
-  if(state==='title')return'title';if(state==='over')return null;if(state==='win')return'title';
+  if(state==='title')return'title';if(state==='over')return null;if(state==='win')return'day';
   return phase==='night'?'night':'day';
 }
 /* music: one looping buffer per mood (crossfaded on change); at night the battle loop runs in step underneath, faded in by intensity */
@@ -1238,6 +1240,7 @@ function musicTick(mood){
 function audioTick(dt){
   const X=A.X;if(!X||X.ac.state!=='running'||A.mode==='wait')return;const M_=A.mus;
   if(A.W)syncBufs();
+  if(A.W&&state!=='title'&&!A.freedTitle&&BUF.m_title&&BUF.m_title.sent&&(A.ftT=(A.ftT||0)+dt)>9){A.freedTitle=1;wkPost({t:'del',k:'m_title#0'})}
   const mood=curMood();
   /* battle layer: fades in while enemies are near; stays up 8 s after the last nearby enemy */
   let hot=false;if(state==='play'&&phase==='night')for(const e of ens)if(Math.hypot(e.x-pl.x,e.y-pl.y)<220||Math.hypot(e.x-keep.x,e.y-keep.y)<190){hot=true;break}
