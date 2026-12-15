@@ -7,11 +7,11 @@
 <meta name="claude:search" content="A medieval building and survival game drawn with sprite stacking: pixel-art slices stacked so houses, walls, trees and a castle keep turn like 3D models as you rotate the camera. Gather wood, stone and berries by day, build walls, gates, watchtowers, campfires, farms and houses, and defend the keep from wolves, skeletons and brutes at night. A rotatable top-down pixel colony-survival and tower-defense game in Vietnamese.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@800&family=Handjet:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#10150e;--panel:rgba(17,23,14,.88);--line:#4a5a3b;--ink:#f1e9d3;--mut:#b8b29a;--acc:#d8402f;--wood:#c07f42;--stone:#a6a9b0;--food:#e0566a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 'Be Vietnam Pro',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.35 'Handjet',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #cv{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair;image-rendering:pixelated;image-rendering:crisp-edges}
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:6px;box-shadow:0 0 0 2px #090c07,inset 0 0 0 1px rgba(255,255,255,.05)}
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -22,24 +22,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #tl{display:grid;gap:6px;width:200px}
 #clock{padding:6px 10px}
 #clock .row{display:flex;justify-content:space-between;align-items:baseline}
-#ph{font:700 22px/1.1 'Grenze Gotisch',serif;letter-spacing:.02em;white-space:nowrap}
+#ph{font:700 22px/1.1 'Handjet',sans-serif;letter-spacing:.02em;white-space:nowrap}
 #pt{color:var(--mut);font-size:14px;white-space:nowrap}
 .bar{height:10px;background:#0b0e09;border:1px solid #2c3624;border-radius:2px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;width:50%;transition:width .2s}
 .sky i{background:#e9c25b}.sky.n i{background:#7d8fd8}.sky.bm i{background:#d8402f}
 #stats{padding:6px 10px;display:grid;gap:3px}
-.st{display:grid;grid-template-columns:52px 1fr;align-items:center;font-size:13px;color:var(--mut)}
+.st{display:grid;grid-template-columns:52px 1fr;align-items:center;font-size:16px;color:var(--mut)}
 .st .bar{margin:0}
 .hp{background:#d8402f}.hu{background:#d99b3c}.ke{background:#9aa7c4}.xp{background:#e2b84a}.xpb{height:6px}
-#quest{font-size:13px;line-height:1.3;padding:4px 10px;max-width:min(100%,520px);color:var(--mut);text-align:center}
+#quest{font-size:16px;line-height:1.3;padding:4px 10px;max-width:min(100%,520px);color:var(--mut);text-align:center}
 #quest b{color:#ffe08a;font-weight:600}#quest .pg{color:var(--ink)}
 #quest.done{animation:qdone .9s ease-out}@keyframes qdone{0%{box-shadow:0 0 0 2px #090c07,0 0 0 0 rgba(255,215,100,.9)}100%{box-shadow:0 0 0 2px #090c07,0 0 0 14px rgba(255,215,100,0)}}
-#bossbar{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 172px);width:min(42vw,160px);text-align:center;font:20px/1 'Grenze Gotisch',serif;color:#e6c6ff;text-shadow:0 2px 0 #000}
+#bossbar{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 172px);width:min(42vw,160px);text-align:center;font:700 20px/1 'Handjet',sans-serif;color:#e6c6ff;text-shadow:0 2px 0 #000}
 #bossbar .bar{height:9px;margin-top:3px;border-color:#5b2d6c}#bossbar i{background:#a34fd0;width:100%}
 @media(min-width:641px){#bossbar{top:120px;width:360px}}
 #res{display:flex;gap:12px;padding:6px 12px;align-items:center}
 #res .r{display:flex;align-items:center;gap:6px}
-#res b{font-size:19px;font-weight:800;min-width:4ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+#res b{font-size:21px;font-weight:700;min-width:4ch;font-variant-numeric:tabular-nums;white-space:nowrap}
 #res svg{flex:none}
 #res small{color:var(--mut);font-size:13px;white-space:nowrap}
 @container (max-width:440px){#res small{display:none}#res{gap:10px;padding:5px 10px}}
@@ -49,53 +49,67 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #mini{padding:4px;border-radius:50%;width:132px;height:132px}
 #mm{width:120px;height:120px;border-radius:50%;display:block}
 .rots{display:flex;gap:6px}
-.rots button,#act{font:600 20px/1 'Be Vietnam Pro',sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:6px;width:58px;height:44px;cursor:pointer;touch-action:none}
+.rots button,#act{font:600 20px/1 'Handjet',sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:6px;width:58px;height:44px;cursor:pointer;touch-action:none}
 .rots button:active,#act:active{background:#2c3a22}
 button:focus-visible{outline:3px solid #f1e9d3;outline-offset:2px}
 #toasts{position:absolute;bottom:150px;pointer-events:none;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(92vw,520px)}
-.toast{padding:6px 14px;font-size:15px;max-width:100%;text-align:center;animation:tin .25s ease-out}
+.toast{padding:5px 14px;font-size:18px;max-width:100%;text-align:center;animation:tin .25s ease-out}
 .toast.bad{border-color:#8f2c22;color:#ffd9cf}
 .toast.good{border-color:#a98c3c;color:#fff1c8}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 #bot{position:absolute;left:0;right:0;bottom:10px;display:grid;justify-items:center;gap:6px;padding:0 10px}
-#tip{font-size:13px;color:var(--mut);background:rgba(10,13,8,.7);padding:3px 10px;border-radius:4px;text-align:center}
+#tip{font-size:15px;color:var(--mut);background:rgba(10,13,8,.7);padding:3px 10px;border-radius:4px;text-align:center}
 #bar{display:flex;gap:4px;padding:5px;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;max-width:100%;scrollbar-width:thin}
-.slot{position:relative;flex:none;width:80px;padding:4px 2px 5px;background:#1a2215;border:2px solid #2f3b27;border-radius:5px;color:var(--ink);font:13px/1.15 'Be Vietnam Pro',sans-serif;cursor:pointer;display:grid;justify-items:center;gap:2px}
+.slot{position:relative;flex:none;width:80px;padding:4px 2px 5px;background:#1a2215;border:2px solid #2f3b27;border-radius:5px;color:var(--ink);font:600 15px/1.1 'Handjet',sans-serif;cursor:pointer;display:grid;justify-items:center;gap:2px}
 .slot canvas{width:44px;height:44px;image-rendering:pixelated}
-.slot .k{position:absolute;top:2px;left:5px;color:var(--mut);font-size:13px}
-.slot .c{color:var(--mut);font-size:11.5px;line-height:1.1;text-align:center;font-weight:600}.slot>span:nth-of-type(2){font-size:12px;white-space:nowrap}
+.slot .k{position:absolute;top:2px;left:5px;color:var(--mut);font-size:14px}
+.slot .tm{position:absolute;left:3px;right:3px;bottom:2px;height:3px;background:var(--acc);transform-origin:left;transform:scaleX(var(--k,1));display:none}.slot.on .tm{display:block}
+.slot .c{color:var(--mut);font-size:14px;line-height:1.05;text-align:center;font-weight:500}.slot>span:nth-of-type(2){white-space:nowrap}
 .slot.on{border-color:var(--acc);background:#2a1e16}
 .slot.no{opacity:.5}
 .slot:hover{border-color:#6b7d58}
 #joy{display:none;position:absolute;left:18px;bottom:166px;width:128px;height:128px;border-radius:50%;background:rgba(17,23,14,.55);border:2px solid var(--line);pointer-events:auto;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#3b4a30;border:2px solid #6b7d58}
 #act{display:none;position:absolute;right:18px;bottom:178px;width:96px;height:96px;border-radius:50%;font-size:18px}
-#spell{position:absolute;right:122px;bottom:252px;width:66px;height:66px;border-radius:50%;font:700 13px/1.05 'Be Vietnam Pro',sans-serif;color:#f6e6ff;background:rgba(58,26,92,.9);border:2px solid #9a5fe0;pointer-events:auto;touch-action:none;cursor:pointer;overflow:hidden}
+#spell{position:absolute;right:122px;bottom:252px;width:66px;height:66px;border-radius:50%;font:700 16px/1 'Handjet',sans-serif;color:#f6e6ff;background:rgba(58,26,92,.9);border:2px solid #9a5fe0;pointer-events:auto;touch-action:none;cursor:pointer;overflow:hidden}
 #spell i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);height:0}
 #spell.no{opacity:.45}
 @media (pointer:fine){#spell{right:auto;left:18px;bottom:auto;top:50%;transform:translateY(-50%)}}
 @media (pointer:coarse){#joy,#act{display:block}#tip{display:none}}
-#res b{font-family:'Be Vietnam Pro',sans-serif}
-#dead{position:absolute;inset:0;display:none;place-items:center;font:44px/1 'Grenze Gotisch',serif;color:#ffd9cf;text-shadow:0 3px 0 #000;background:rgba(60,0,0,.25)}
+
+#dead{position:absolute;inset:0;display:none;place-items:center;font:700 44px/1 'Handjet',sans-serif;color:#ffd9cf;text-shadow:0 3px 0 #000;background:rgba(60,0,0,.25)}
 #ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 45%,rgba(8,12,6,0) 20%,rgba(8,12,6,.82) 75%);overflow:auto}
 #ov.hide{display:none}
 .card{max-width:560px;width:100%;padding:22px 24px;background:rgba(15,20,12,.9)}
 .card h1{font:800 64px/1 'Grenze Gotisch',serif;margin:0;color:#ffd98a;letter-spacing:.01em;text-shadow:0 0 18px rgba(255,120,40,.45),0 3px 0 #2a0c06}
 .brand{display:flex;align-items:center;gap:14px;margin:0 0 4px}.brand svg{flex:none}
-.tag{font:600 13px/1.2 'Be Vietnam Pro',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#e0a868;margin:0 0 14px}
-.card h2{font:38px/1.05 'Grenze Gotisch',serif;margin:0 0 8px}
+.tag{font:600 16px/1.2 'Handjet',sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#e0a868;margin:0 0 14px}
+.card h2{font:800 38px/1.05 'Handjet',sans-serif;margin:0 0 8px}
 .card p{margin:0 0 12px;color:#ddd5bd;max-width:62ch}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 16px;font-size:15px;color:var(--mut)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 16px;font-size:17px;color:var(--mut)}
 .keys b{color:var(--ink);font-weight:600}
-.crash{font:12px/1.35 system-ui,sans-serif;color:#ffb4a8;margin:10px 0 0;word-break:break-word}
-kbd{font:600 13px 'Be Vietnam Pro',sans-serif;background:#2a3322;border:1px solid #4a5a3b;border-bottom-width:3px;border-radius:3px;padding:0 5px;color:var(--ink)}
+.crash{font:14px/1.3 'Handjet',sans-serif;color:#ffb4a8;margin:10px 0 0;word-break:break-word}
+kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a3b;border-bottom-width:3px;border-radius:3px;padding:0 5px;color:var(--ink)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.big{font:600 18px 'Be Vietnam Pro',sans-serif;padding:10px 22px;min-height:48px;border-radius:6px;border:2px solid #f08a6f;background:var(--acc);color:#fff;cursor:pointer}
+.big{font:700 21px 'Handjet',sans-serif;padding:10px 22px;min-height:48px;border-radius:6px;border:2px solid #f08a6f;background:var(--acc);color:#fff;cursor:pointer}
 .big.alt{background:#26301f;border-color:var(--line)}
 .big:hover{filter:brightness(1.1)}
-.best{color:var(--mut);font-size:14px}
-@media(max-width:360px){#tl{width:128px!important}#mini{width:96px!important;height:96px!important}#mm{width:84px!important;height:84px!important}.rots button{width:44px!important}}
-@media(max-width:640px){.card h1{font-size:52px!important}#tl{width:150px}#pt .lb{display:none}.rots button{width:49px}#toasts{bottom:auto;top:226px;width:min(86vw,320px)}.toast{font-size:14px;padding:5px 10px}#mini{width:104px;height:104px}#mm{width:92px;height:92px}.slot{width:70px}}
+.best{color:var(--mut);font-size:17px}
+@media(max-width:360px){#tl{width:112px!important}#mini{width:80px!important;height:80px!important}#mm{width:70px!important;height:70px!important}.rots button{width:38px!important}}
+@media(max-width:640px){.card h1{font-size:52px!important}#pt .lb{display:none}#toasts{bottom:auto}}
+@media(max-width:640px){
+#top{top:6px;left:6px;right:6px;gap:5px}#tl{width:124px;gap:4px}#clock{padding:3px 7px}#ph{font-size:19px}#pt{font-size:16px}.bar{height:7px;margin-top:2px}
+#stats{padding:4px 7px;gap:3px}.st{grid-template-columns:40px 1fr;font-size:15px;line-height:1}.xpb{height:5px}
+#mini{width:88px;height:88px;padding:3px}#mm{width:78px;height:78px}#tr{gap:4px}.rots{gap:4px}.rots button{width:42px;height:30px;font-size:17px;border-radius:5px}.rots.snd button{font-size:15px}
+#bot{bottom:6px;gap:4px;padding:0 6px}#quest{font-size:15px;padding:2px 8px;line-height:1.15}#bar{padding:3px;gap:3px}
+.slot{width:60px;padding:2px 1px 4px;gap:0;font-size:14px}.slot canvas{width:32px;height:32px}.slot .k{font-size:12px;top:1px;left:3px}.slot .c{font-size:13px}
+#joy{left:12px;bottom:126px;width:112px;height:112px}#joy i{width:46px;height:46px;margin:-23px}
+#act{right:14px;bottom:132px;width:82px;height:82px;font-size:19px}#spell{right:104px;bottom:204px;width:56px;height:56px;font-size:15px}
+#toasts{top:172px;width:min(80vw,300px)}.toast{font-size:16px;padding:3px 10px}
+#bossbar{top:82px;width:min(34vw,130px);font-size:17px}
+}
+@container (max-width:300px){#res{display:grid;grid-template-columns:auto auto;gap:2px 9px;padding:4px 7px}#res .r{gap:3px}#res b{font-size:18px;min-width:0;line-height:1}#res svg{width:15px;height:15px}}
+@media (pointer:coarse){.keys{display:none}.thint{display:block!important}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 </head>
@@ -145,6 +159,7 @@ kbd{font:600 13px 'Be Vietnam Pro',sans-serif;background:#2a3322;border:1px soli
     <b>Lăn chuột</b><span>Phóng to, thu nhỏ</span>
     <b><kbd>M</kbd> <kbd>N</kbd></b><span>Bật, tắt nhạc và hiệu ứng âm thanh</span>
   </div>
+  <p class="thint" style="display:none;color:var(--mut)">Cần điều khiển bằng nút ảo trái, nút Đánh và Lửa thần bên phải. Chạm một công trình ở thanh dưới rồi chạm lên bản đồ để xây.</p>
   <div class="btns"><button class="big" id="start">Bắt đầu</button><span class="best" id="best"></span></div>
 </div></div>
 
@@ -734,6 +749,7 @@ function update(dt){
   if(state!=='play')return;
 
   // player
+  if(sel&&(selT-=dt)<=0){sel=null;touchAim=null;updHud(true)}
   pl.cd-=dt;spellCd=Math.max(0,spellCd-dt);pl.sw=Math.max(0,pl.sw-dt);if(keys.KeyF){keys.KeyF=false;castSpell()}
   {const tx=pl.x/TS|0,ty=pl.y/TS|0;if(tx!==fogTX||ty!==fogTY){fogTX=tx;fogTY=ty;if(reveal(tx,ty,7)&&Math.random()<.05)addXp(1)}}pl.hurt=Math.max(0,pl.hurt-dt);
   if(!pl.alive){pl.rt-=dt;if(pl.rt<=0){snd('respawn');Object.assign(pl,{alive:true,x:keep.x,y:keep.y+2.3*TS,hp:pl.max*.6,hun:Math.max(pl.hun,50)});if(blocked(pl.x,pl.y,pl.r)){pl.x=keep.x+2.3*TS;pl.y=keep.y}}}
@@ -871,9 +887,9 @@ function render(){
     for(const bl of blds)if(vis(bl)&&bl.t!=='keep')hpBar(bl.x,bl.y,M[bl.t].h*.9,bl.hp,bl.max,'#9aa7c4');
     for(const e of ens)if(vis(e)&&e!==boss)hpBar(e.x,e.y,M[e.t].h,e.hp,e.max,'#e0503c');
     for(const u of guards.concat(vils))if(!u.hid&&vis(u))hpBar(u.x,u.y,17,u.hp,u.max,'#7fd06a');
-    ctx.textAlign='center';ctx.font=`600 ${Math.round(9+zoom*1.6)}px "Be Vietnam Pro",sans-serif`;
+    ctx.textAlign='center';ctx.font=`700 ${Math.round(11+zoom*1.8)}px "Handjet",sans-serif`;
     for(const f of floats){const p=w2s(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle='#000';ctx.fillText(f.txt,p.x+1,p.y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,p.x,p.y)}ctx.globalAlpha=1;
-    ctx.font='600 13px "Be Vietnam Pro",sans-serif';ctx.lineWidth=1;
+    ctx.font='600 16px "Handjet",sans-serif';ctx.lineWidth=1;
     for(const l of labels){const p=w2s(l.x,l.y,28),w=ctx.measureText(l.txt).width+12;ctx.globalAlpha=Math.min(1,l.t*2.5);ctx.fillStyle='rgba(14,19,11,.88)';ctx.fillRect(p.x-w/2,p.y-11,w,19);ctx.strokeStyle='rgba(241,233,211,.3)';ctx.strokeRect(p.x-w/2+.5,p.y-10.5,w-1,18);ctx.fillStyle=l.col;ctx.fillText(l.txt,p.x,p.y+3)}ctx.globalAlpha=1;
   }
 }
@@ -895,13 +911,14 @@ function drawMini(){
 
 /* ---------- HUD ---------- */
 function refreshBar(){
-  $('bar').innerHTML=SLOTS.map((s,i)=>{const d=BT[s];return`<button class="slot" data-s="${s}" title="${d?d.n:'Phá dỡ'}"><span class="k">${i<9?i+1:i===9?0:'X'}</span><canvas width="88" height="88"></canvas><span>${d?d.n:'Phá dỡ'}</span><span class="c">${d?costTxt(d.cost):'hoàn 50%'}</span></button>`}).join('');
+  $('bar').innerHTML=SLOTS.map((s,i)=>{const d=BT[s];return`<button class="slot" data-s="${s}" title="${d?d.n:'Phá dỡ'}"><span class="k">${i<9?i+1:i===9?0:'X'}</span><canvas width="88" height="88"></canvas><span>${d?d.n:'Phá dỡ'}</span><span class="c">${d?costTxt(d.cost):'hoàn 50%'}</span><i class="tm"></i></button>`}).join('');
   [...$('bar').querySelectorAll('.slot')].forEach(el=>{const s=el.dataset.s,c=el.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
     if(M[s]){const im=spr(M[s],.65),f=Math.min(84/im.w,84/im.h);g.drawImage(im.img,im.sx,im.sy,im.w,im.h,44-im.w*f/2,86-im.h*f,im.w*f,im.h*f)}
     else{g.fillStyle='#8a5a30';g.fillRect(40,30,8,50);g.fillStyle='#cdd4dc';g.fillRect(22,18,44,16);g.fillStyle='#8f98a3';g.fillRect(22,30,44,4);g.fillStyle='#d8402f';g.fillRect(56,58,22,6);g.fillRect(64,50,6,22)}
     el.onclick=()=>selSlot(s)});
 }
-function selSlot(s){snd('select');sel=sel===s?null:s;touchAim=null;updHud(true)}
+let selT=0;const SEL_IDLE=5;
+function selSlot(s){snd('select');sel=sel===s?null:s;selT=SEL_IDLE;touchAim=null;updHud(true)}
 let hudT=0;
 const fmtN=n=>n<1000?String(n):n<10000?(Math.floor(n/100)/10).toString().replace('.',',')+'k':n<1e6?Math.floor(n/1000)+'k':(Math.floor(n/1e5)/10).toString().replace('.',',')+'M';
 function updHud(force){
@@ -915,7 +932,7 @@ function updHud(force){
   $('ph').textContent=(phase==='day'?'Ngày ':'Đêm ')+day;$('ph').style.color=blood&&phase==='night'?'#ff7a6a':'';const s=Math.max(0,Math.ceil(phaseT));$('pt').innerHTML='<span class="lb">'+(phase==='day'?'đêm tới sau ':'bình minh sau ')+'</span>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   $('pb').style.width=(phaseT/phaseLen*100)+'%';$('pbw').classList.toggle('n',phase==='night');$('pbw').classList.toggle('bm',blood&&phase==='night');
   {const el=$('spell');el.classList.toggle('no',st.c<2);el.querySelector('i').style.height=(spellCd/6*100)+'%'}
-  for(const el of $('bar').children){const s=el.dataset.s,d=BT[s];el.classList.toggle('on',sel===s);el.classList.toggle('no',!!d&&!afford(d.cost))}
+  for(const el of $('bar').children){const s=el.dataset.s,d=BT[s];el.classList.toggle('on',sel===s);if(sel===s)el.style.setProperty('--k',clamp(selT/SEL_IDLE,0,1).toFixed(2));el.classList.toggle('no',!!d&&!afford(d.cost))}
   $('tip').textContent=sel?(sel==='demo'?'Chuột trái vào công trình để phá dỡ, hoàn lại 50% · Chuột phải hoặc Esc để thoát':'Chuột trái đặt '+BT[sel].n+' · Chuột phải hoặc Esc để hủy · Q/E xoay góc nhìn'):'WASD di chuyển · Space/chuột trái: đánh, khai thác, sửa · F: Lửa thần · Q/E xoay · 1–0 xây dựng';
   $('hud').style.visibility=state==='title'?'hidden':'visible';
   $('dead').style.display=state==='play'&&!pl.alive?'grid':'none';
@@ -926,7 +943,7 @@ function doBuild(w){
   const d=BT[sel],tx=Math.floor(w.x/TS-(d.sz-1)/2),ty=Math.floor(w.y/TS-(d.sz-1)/2);
   if(!afford(d.cost)){snd('error');label(w.x,w.y,'Cần '+costTxt(d.cost),'#ffb4a8','err',1.8);return}
   if(!canPlace(sel,tx,ty)){snd('error');label(w.x,w.y,sel==='mine'?'Hầm mỏ chỉ đào được trên vùng đá xám':'Không thể xây ở đây','#ffb4a8','err',1.8);return}
-  for(const k in d.cost)st[k]-=d.cost[k];const b=placeB(sel,tx,ty);if(sel==='wwall'||sel==='swall')ev('wall');snd(sel==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);
+  for(const k in d.cost)st[k]-=d.cost[k];selT=SEL_IDLE;const b=placeB(sel,tx,ty);if(sel==='wwall'||sel==='swall')ev('wall');snd(sel==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);
   if(sel==='mine')occLabel(b,'Hầm mỏ: đá đều đặn, đôi khi có tinh thể','mb',60);else if(sel==='house')occLabel(b,'Dân làng sắp dọn đến','hb',60);else if(sel==='barracks')occLabel(b,'Doanh trại tuyển lính bằng lương thực','bb',60);
   updHud(true);
 }
@@ -1260,14 +1277,14 @@ addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.code==='Space'
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=e.pointerType==='mouse'});
+cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=e.pointerType==='mouse';if(mouse.in&&sel)selT=SEL_IDLE});
 cv.addEventListener('pointerleave',()=>{mouse.in=false;actHeld=false});
 cv.addEventListener('pointerdown',e=>{const t0=performance.now();try{onCvDown(e)}finally{DG.ev+=performance.now()-t0}});
 function onCvDown(e){
   mouse.x=e.clientX;mouse.y=e.clientY;if(state!=='play')return;
   if(e.button===2){sel=null;touchAim=null;updHud(true);return}
   const w=s2w(e.clientX,e.clientY);
-  if(sel){if(e.pointerType==='mouse')doBuild(w);else{if(touchAim&&Math.floor(touchAim.x/TS)===Math.floor(w.x/TS)&&Math.floor(touchAim.y/TS)===Math.floor(w.y/TS)){doBuild(w);touchAim=null}else touchAim=w}}
+  if(sel){touchAim=null;doBuild(w)}
   else if(e.pointerType==='mouse')actHeld=true}
 addEventListener('pointerup',()=>{actHeld=false});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=clamp(zoomMul*(e.deltaY>0?.9:1.1),.55,1.8)},{passive:false});
