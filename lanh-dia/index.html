@@ -146,7 +146,7 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
       <div class="rots"><button id="rl" aria-label="Xoay trái">⟲</button><button id="rr" aria-label="Xoay phải">⟳</button></div>
       <div class="rots snd"><button id="bm" title="Nhạc (M)">Nhạc</button><button id="bs" title="Hiệu ứng âm thanh (N)">Tiếng</button></div>
       <div class="rots"><button id="ba" class="auto" title="Chơi tự động (P)" aria-pressed="false">Tự động</button></div>
-      <div class="rots"><button id="bt" class="wide" title="Công nghệ (T)">Công nghệ</button></div>
+      <div class="rots"><button id="bt" class="wide" title="Công nghệ, trang bị, chợ, nghi lễ (T)">Quản lý</button></div>
     </div>
   </div>
   <div id="bossbar" hidden><b>Chúa Quỷ</b><div class="bar"><i id="bbo"></i></div></div>
@@ -377,7 +377,7 @@ function buildModels(){
   M.hero_mage=mHuman({leg:C('#3a2a52'),body:C('#5a3a8a'),arm:C('#4a2d75'),skin:P.skin,hair:C('#2e1f45'),staff:1});
   M.archer=mHuman({...sk,bow:1});M.shaman=mHuman({leg:C('#2a3a22'),body:C('#3d5a2a'),arm:C('#2e4520'),skin:P.bone,hair:C('#1d2a16'),eye:C('#7dff9a'),staff:1,orb:C('#7dff9a')});
   M.sapper=mBrute({skin:C('#a8442e'),skinD:C('#7a2e1e'),cloth:C('#3a2a20'),eye:P.eye,barrel:1});
-  M.shrine=mShrine();M.camp=mCamp();M.golem=mGolem();M.dragon=mDragon();M.star=mStar();
+  M.shrine=mShrine();M.market=mMarket();M.cathedral=mCathedral();M.spire=mSpire();M.garden=mGarden();M.camp=mCamp();M.golem=mGolem();M.dragon=mDragon();M.star=mStar();
 }
 
 /* ---------- world ---------- */
@@ -398,9 +398,13 @@ const BT={
   academy:{n:'Học viện',sz:2,cost:{w:16,s:20,c:3},hp:260,light:50},
   shrine:{n:'Đền Nguyệt',sz:2,cost:{w:30,s:40,c:8},hp:320,light:85},
   camp:{n:'Trại khai thác',sz:2,cost:{w:24,s:4},hp:180},
+  market:{n:'Chợ',sz:2,cost:{w:40,s:30},hp:220},
+  garden:{n:'Vườn Treo',sz:3,cost:{w:700,s:300,f:500},hp:1000,unique:1},
+  cathedral:{n:'Thánh đường Bình Minh',sz:3,cost:{w:500,s:700,c:60},hp:1500,light:120,unique:1},
+  spire:{n:'Tháp Pha Lê',sz:3,cost:{s:800,c:200},hp:1200,light:110,unique:1},
   keep:{n:'Thành trì',sz:3,hp:1400,range:105,dmg:8,rate:1.25,top:46,light:135},
 };
-const SLOTS=['wwall','swall','gate','tower','fire','farm','house','barracks','mine','mage','tavern','forge','academy','shrine','camp','up','demo'];
+const SLOTS=['wwall','swall','gate','tower','fire','farm','house','barracks','mine','mage','tavern','forge','academy','shrine','camp','market','garden','cathedral','spire','up','demo'];
 const ET={wolf:{hp:38,spd:44,dmg:7,rate:.8,ag:85,bd:6,r:5},skel:{hp:66,spd:26,dmg:11,rate:1.1,ag:60,bd:14,r:4.5},brute:{hp:240,spd:18,dmg:27,rate:1.6,ag:50,bd:48,r:7},ghost:{hp:44,spd:27,dmg:9,rate:1,ag:95,bd:16,r:4.5,fly:1},boss:{hp:1500,spd:16,dmg:42,rate:1.8,ag:75,bd:120,r:7.5,sc:1.5},
   archer:{hp:50,spd:24,dmg:9,rate:1.6,ag:90,bd:10,r:4.5,range:78},shaman:{hp:80,spd:21,dmg:6,rate:1.2,ag:60,bd:8,r:4.5},sapper:{hp:46,spd:36,dmg:30,rate:1,ag:70,bd:150,r:5,sc:.75}};
 const XPK={wolf:3,skel:5,brute:14,ghost:6,boss:90,archer:6,shaman:9,sapper:7},SCALE=t=>ET[t].sc||1;
@@ -478,7 +482,7 @@ function removeB(b){for(let y=0;y<b.sz;y++)for(let x=0;x<b.sz;x++)bAt[idx(b.tx+x
 function rectDist(b,x,y){const x0=b.tx*TS,y0=b.ty*TS,x1=x0+b.sz*TS,y1=y0+b.sz*TS;const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1);return Math.hypot(dx,dy)}
 const afford=c=>(c.w||0)<=st.w&&(c.s||0)<=st.s&&(c.f||0)<=st.f&&(c.c||0)<=st.c;
 function costTxt(c){return Object.keys(c).map(k=>c[k]+' '+NAMES[k]).join(' ')}
-function canPlace(t,tx,ty){const sz=BT[t].sz;for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const X=tx+x,Y=ty+y;if(!inMap(X,Y)||X===0||Y===0||X===MW-1||Y===MW-1)return false;const i=idx(X,Y);if(tiles[i]||bAt[i]||resAt[i]||!seen[i])return false;if(t==='mine'&&!ore[i])return false}
+function canPlace(t,tx,ty){if(BT[t].unique&&blds.some(b=>b.t===t))return false;const sz=BT[t].sz;for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const X=tx+x,Y=ty+y;if(!inMap(X,Y)||X===0||Y===0||X===MW-1||Y===MW-1)return false;const i=idx(X,Y);if(tiles[i]||bAt[i]||resAt[i]||!seen[i])return false;if(t==='mine'&&!ore[i])return false}
   if(t==='farm')return true;const fake={tx,ty,sz};if(pl.alive&&rectDist(fake,pl.x,pl.y)<pl.r)return false;for(const e of ens)if(rectDist(fake,e.x,e.y)<e.r)return false;return true}
 
 /* ---------- flow field (enemies path to keep, through walls if cheaper) ---------- */
@@ -524,7 +528,7 @@ function newGame(c){
   st.w=12;st.s=0;st.f=8;st.c=0;spellCd=0;
   Object.assign(pl,{x:keep.x,y:keep.y+2.3*TS,hp:100,hun:100,alive:true,rt:0,sw:0,cd:0,hurt:0,yaw:1.57});
   day=1;phase='day';phaseT=phaseLen=FIRSTDAY;spawnQ=[];endless=false;kills=0;sel=null;
-  lvl=1;xp=0;cls=CLS[c]?c:'knight';PK={};TECH={};lds=60;ldsBuff=0;evDone=0;PKq=0;closeModal();pl.max=heroMax();pl.hp=pl.max;boss=null;NS={k:0,lost:0};QC={};qi=0;startQuest();chest=null;
+  lvl=1;xp=0;cls=CLS[c]?c:'knight';PK={};TECH={};GEAR={w:0,a:0};RITU={};blessD=0;strikes=[];zaps=[];lds=60;ldsBuff=0;evDone=0;PKq=0;closeModal();pl.max=heroMax();pl.hp=pl.max;boss=null;NS={k:0,lost:0};QC={};qi=0;startQuest();chest=null;
   camX=pl.x;camY=pl.y;computeFlow();refreshBar();spawnChest(10,17);TP=mkPlan(12);AU.oldR=0;stars=[];beams=[];metDone=0;
   state='play';$('ov').classList.add('hide');
   toast(CLS[cls].n+' · Ngày 1 mùa xuân: đốn gỗ, đập đá và dựng phòng tuyến trước khi trời tối','good');saveGame();
@@ -551,7 +555,7 @@ function label(x,y,txt,col,key,dur=2.4){const o=labels.find(l=>l.key===key);if(o
 const occT={};function occLabel(b,txt,kind,gap=35){if(occT[kind]!==undefined&&time-occT[kind]<gap)return;occT[kind]=time;label(b.x,b.y,txt,'#f1e3b0',kind+b.tx+'_'+b.ty)}
 
 /* ---------- progression: hero level, quests, treasure chest ---------- */
-const xpNeed=()=>20+(lvl-1)*15,plDmg=()=>(15+(lvl-1)*3)*CLS[cls].dm*(has('sword')?1.3:1)*(1+.2*(PK.str||0));
+const xpNeed=()=>20+(lvl-1)*15,plDmg=()=>(15+(lvl-1)*3)*CLS[cls].dm*(has('sword')?1.3:1)*(1+.2*(PK.str||0))*(1+.25*GEAR.w);
 function addXp(n){xp+=n;while(xp>=xpNeed()){xp-=xpNeed();lvl++;syncHeroMax();pl.hp=pl.max;PKq++;snd('levelup');label(pl.x,pl.y,'Lên cấp '+lvl+'! Mạnh hơn, máu hồi đầy','#ffe08a','lv',2.6);burst(pl.x,pl.y,10,'#ffd76a',22,45,.9,1.4);updHud(true)}}
 const ev=k=>{QC[k]=(QC[k]||0)+1};
 const cntB=t=>blds.filter(b=>t.includes(b.t)).length;
@@ -677,7 +681,7 @@ function drawFall(f){const p=w2s(f.x,f.y),c=spr(f.m,f.yaw-camA),z=zoom,k=Math.mi
 const nightish=()=>phase==='night'||phaseT<9;
 function release(v){if(v.tgt){v.tgt.claim=Math.max(0,(v.tgt.claim||1)-1);v.tgt=null}}
 function newVil(h){const pro=pickPro();vils.push({name:vilName(),pro,k:'v',x:h.x,y:h.y+h.sz*TS/2+5,r:3.5,yaw:1.57,hp:30,max:30,home:h,st:'idle',path:[],tgt:null,job:null,carry:null,wt:0,eat:22+Math.random()*10,hun:0,walk:0,fl:0,sw:0,hid:false,m:Math.floor(Math.random()*3),think:.3});return vils[vils.length-1]}
-function newGuard(b,o={}){const mx=Math.round((o.golem?480:o.elite?160:70)*(has('armor')?1.4:1)*(1+.2*(PK.lead||0)));guards.push({k:'g',x:b.x,y:b.y+b.sz*TS/2+5,r:4,yaw:1.57,hp:mx,max:mx,elite:o.elite?1:0,golem:o.golem?1:0,name:o.name||'',post:b,path:[],atk:0,sw:0,eat:18,hun:0,walk:0,fl:0,think:0});return guards[guards.length-1]}
+function newGuard(b,o={}){const mx=Math.round((o.spirit?220:o.golem?480:o.elite?160:70)*(has('armor')?1.4:1)*(1+.2*(PK.lead||0)));guards.push({k:'g',x:b.x,y:b.y+b.sz*TS/2+5,r:4,yaw:1.57,hp:mx,max:mx,elite:o.elite?1:0,golem:o.golem?1:0,spirit:o.spirit?1:0,name:o.name||'',post:b,path:[],atk:0,sw:0,eat:18,hun:0,walk:0,fl:0,think:0});return guards[guards.length-1]}
 function foodAlarm(){if(time-(CNT.fa||-99)>25){CNT.fa=time;toast('Kho lương thực đã cạn! Dân làng và lính đang đói','bad','food')}}
 function dropUnit(u){const L=u.k==='v'?vils:guards,i=L.indexOf(u);if(i>=0)L.splice(i,1);if(u.k==='v')release(u)}
 function leave(u,one,many){dropUnit(u);countToast('leave'+u.k,one,many,'bad')}
@@ -691,7 +695,7 @@ function eatTick(u,dt,period){if((u.eat-=dt)>0)return true;
   if(u.hun>=4){if(u.k==='v')leave(u,'Một dân làng bỏ đi vì đói',n=>n+' dân làng bỏ đi vì đói');else leave(u,'Một người lính đào ngũ vì đói',n=>n+' người lính đào ngũ vì đói');return false}
   return true}
 const depot=b=>b.t==='keep'||b.t==='house'||b.t==='camp';
-function deliver(v){if(v.carry&&v.carry.n>0){const k=v.carry.k,n=Math.max(1,roundP(v.carry.n*moodK()*(v.pro===k?1.4:1)*gmul(k)));st[k]+=n;if(Math.hypot(v.x-camX,v.y-camY)<260)floatTxt(v.x,v.y,18,'+'+n+' '+NAMES[k],RCOL[k])}v.carry=null}
+function deliver(v){if(v.carry&&v.carry.n>0){const k=v.carry.k,n=Math.max(1,roundP(v.carry.n*moodK()*(v.pro===k?1.4:1)*gmul(k)*(1+.25*WL.garden)));st[k]+=n;if(Math.hypot(v.x-camX,v.y-camY)<260)floatTxt(v.x,v.y,18,'+'+n+' '+NAMES[k],RCOL[k])}v.carry=null}
 function pickJob(v){if(v.pro==='b'&&repairJob(v))return;const pr=v.pro==='b'?'w':v.pro;const pop=vils.length+guards.length,ws=st.w<=st.s*1.4?['w','s','f']:['s','w','f'],order=st.f<4+pop||(st.f<10+pop*2&&vils.indexOf(v)%2===0)?['f',...ws.slice(0,2)]:ws;
   for(const k of (pr&&order[0]!=='f'&&!(st.w*3<st.s||st.s*3<st.w)?[pr,...order.filter(x=>x!==pr)]:order)){const r=bfs(v.x,v.y,adjRes(k));if(r){v.job=k;v.tgt=r.g;r.g.claim=(r.g.claim||0)+1;v.path=r.path;v.st='go';return}}
   v.think=4}
@@ -718,7 +722,7 @@ function updVil(v,dt){
 function updGuard(g,dt){
   g.fl-=dt;g.atk-=dt;g.sw=Math.max(0,g.sw-dt);
   if(!blds.includes(g.post))g.post=blds.find(b=>b.t==='barracks')||keep;
-  if(!g.golem&&!eatTick(g,dt,18*foodMul()))return;
+  if(!g.golem&&!g.spirit&&!eatTick(g,dt,18*foodMul()))return;
   const spd=(g.hun>0?28:44)*(g.golem?.7:1),P=g.post;let e=null,bd=1e9;
   for(const o of ens){const d=Math.hypot(o.x-g.x,o.y-g.y),near=Math.min(d,Math.hypot(o.x-P.x,o.y-P.y),Math.hypot(o.x-keep.x,o.y-keep.y));if(near<200&&d<bd){bd=d;e=o}}
   if(e){
@@ -847,7 +851,7 @@ function update(dt){
   for(const b of blds){
     b.fl-=dt;const d=BT[b.t];
     if(d.dmg){b.cd-=dt;if(b.cd<=0){let t=null,bd=(d.range+12*((b.lv||1)-1))*(b.t==='mage'&&has('arcane')?1.4:1);for(const e of ens){const q=Math.hypot(e.x-b.x,e.y-b.y);if(q<bd){bd=q;t=e}}
-      if(t){b.cd=d.rate/(1+.15*((b.lv||1)-1));if(d.splash){snd('zap',b.x,b.y,.7);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg*(has('arcane')?1.4:1)*lvM(b),sp:170,src:b,mg:d.splash})}else{snd('arrow',b.x,b.y,.6);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg*lvM(b),sp:230,src:b,fire:b.t==='tower'&&has('fireArrow')})}}}}
+      if(t){b.cd=d.rate/(1+.15*((b.lv||1)-1));if(d.splash){snd('zap',b.x,b.y,.7);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg*(has('arcane')?1.4:1)*lvM(b)*(1+.2*WL.spire),sp:170,src:b,mg:d.splash})}else{snd('arrow',b.x,b.y,.6);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg*lvM(b)*(1+.2*WL.spire),sp:230,src:b,fire:b.t==='tower'&&has('fireArrow')})}}}}
     if(b.t==='fire'){if(pl.alive&&Math.hypot(pl.x-b.x,pl.y-b.y)<(b.lv>1?58:42))pl.hp=Math.min(pl.max,pl.hp+(b.lv>1?7:4)*dt);
       if(Math.abs(b.x-camX)<260&&Math.abs(b.y-camY)<260&&Math.random()<dt*12)parts.push({x:b.x+(Math.random()-.5)*5,y:b.y+(Math.random()-.5)*5,z:4,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,vz:14+Math.random()*12,life:.7,max:.7,col:'fire',size:1.3,g:0})}
     if(d.every){b.pt-=dt;if(b.pt<=0){b.pt=prodPeriod(b);produce(b)}}
@@ -936,7 +940,7 @@ function render(){
   if(pl.alive&&state!=='title')L.push([sy_(pl.x,pl.y),()=>{const l=pl.sw>0?Math.sin(pl.sw/.2*Math.PI)*3:0;drawM(heroM(),pl.x+Math.cos(pl.yaw)*l,pl.y+Math.sin(pl.yaw)*l,pl.yaw,pl.moving?Math.abs(Math.sin(pl.walk))*1.2:0,pl.hurt>.15?1:0)}]);
   for(const v of vils)if(!v.hid&&vis(v))L.push([sy_(v.x,v.y),()=>{const mm=M.vil[v.m],mv=v.st==='go'||v.st==='ret'||v.st==='home';drawM(v.sw>0?mm[1]:mm[0],v.x,v.y,v.yaw,mv?Math.abs(Math.sin(v.walk)):0,v.fl);
     if(v.carry){const p=w2s(v.x,v.y,19),z=zoom*3.2;ctx.fillStyle=RCOL[v.carry.k];ctx.fillRect(p.x-z/2,p.y-z/2,z,z);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-z/2,p.y+z/4,z,z/4)}}]);
-  for(const g of guards)if(vis(g))L.push([sy_(g.x,g.y),()=>drawM(g.golem?M.golem:g.sw>0?M.guardS:M.guard,g.x,g.y,g.yaw,g.path.length?Math.abs(Math.sin(g.walk)):0,g.fl,null,g.golem?1.2:g.elite?1.18:1)]);
+  for(const g of guards)if(vis(g))L.push([sy_(g.x,g.y),()=>drawM(g.golem?M.golem:g.sw>0?M.guardS:M.guard,g.x,g.y,g.yaw,g.path.length?Math.abs(Math.sin(g.walk)):0,g.fl,g.spirit?.55:null,g.golem?1.2:g.elite?1.18:1)]);
   for(const f of falls)if(vis(f))L.push([sy_(f.x,f.y)+.5,()=>drawFall(f)]);
   L.sort((p,q)=>p[0]-q[0]);for(const it of L)it[1]();
   if(pl.alive&&state==='play')drawM(heroM(),pl.x,pl.y,pl.yaw,0,0,.3);
@@ -949,7 +953,7 @@ function render(){
   for(const p of parts){const s=w2s(p.x,p.y,p.z),t=p.life/p.max,z=p.size*zoom;
     if(p.col==='fire')ctx.fillStyle=t>.66?'#ffe07a':t>.33?'#ff9a2e':'#c8401e';else if(p.col==='smoke'){ctx.globalAlpha=t*.5;ctx.fillStyle='#cfcfcf'}else ctx.fillStyle=p.col;
     ctx.fillRect(s.x-z/2,s.y-z/2,z,z);ctx.globalAlpha=1}
-  drawBeams();
+  drawBeams();drawZaps();
   {const se=season();if(state==='play'&&(se===3||se===2)){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=se===3?'rgba(210,225,255,.12)':'rgba(255,140,40,.05)';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(DPR,0,0,DPR,DPR*sx,DPR*sy)}}
   // lighting
   const dk=darkness();
@@ -992,7 +996,7 @@ function autoToggle(){AU.on=!AU.on;AU.path=[];AU.tgt=null;AU.mode='';const b=$('
   if(AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>AU.lock=l).catch(()=>{});else if(AU.lock){AU.lock.release().catch(()=>{});AU.lock=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>AU.lock=l).catch(()=>{})});
 const tileC=i=>({x:(i%MW+.5)*TS,y:(((i/MW)|0)+.5)*TS});
-function autoPath(goal,n){const r=bfs(pl.x,pl.y,goal,n||5200);AU.path=r?r.path:[];return r}
+function autoPath(goal,n){AU.obs=null;const r=bfs(pl.x,pl.y,goal,n||5200);if(r){AU.path=r.path;return r}const c=clearPath(goal);if(c){AU.path=c.path;AU.obs=c.obs;return c}AU.path=[];return null}
 /* ---- town plan for auto-play: a square wall ring with four gates and towers, wide avenues from the gates to the keep,
    2x2 plots on a street grid (one free tile between plots), campfires on the plaza, farm fields outside the wall ---- */
 let TP=mkPlan(12);
@@ -1012,6 +1016,7 @@ function autoBuild1(){
   if(day>=2&&cntT('barracks')<Math.min(4,day-1))want.push('barracks');
   if(cntT('mine')<Math.min(6,2+Math.floor(day/3)))want.push('mine');
   if(day>=2&&cntT('camp')<Math.min(4,1+Math.floor(day/3)))want.push('camp');
+  if(day>=4&&cntT('market')<1)want.push('market');
   if(day>=2&&cntT('forge')<1)want.push('forge');
   if(day>=4&&cntT('academy')<1)want.push('academy');
   if(day>=3&&cntT('tavern')<Math.min(3,1+Math.floor(day/5))&&lds<72)want.push('tavern');
@@ -1030,6 +1035,7 @@ function autoBuild1(){
     else if(t==='camp'){if(afford(BT.camp.cost))ok=planPlace('camp',campSpots())}
     else ok=planPlace(t,TP.plots);
     if(ok)return true}
+  if(autoWonder())return true;
   if(autoExpand())return true;
   /* stone to spare: rebuild wooden ring walls in stone, one at a time */
   if(st.s>=45&&st.s>st.w*.6&&phase==='day'){for(const b of blds)if(b.t==='wwall'&&TP.isWall(b.tx,b.ty)&&b.hp>=b.max*.5){removeB(b);st.s-=BT.swall.cost.s;placeB('swall',b.tx,b.ty);snd('build',b.x,b.y);return true}}
@@ -1072,7 +1078,7 @@ function autoFight(){
   if(night&&Math.hypot(e.x-keep.x,e.y-keep.y)>(TP.R+3)*TS){const s=safeSpot();return Math.hypot(s.x-pl.x,s.y-pl.y)<16?null:autoGo(s.x,s.y,1,1)}
   return autoGo(e.x,e.y,1,.5)}
 function autoTick(dt){
-  AU.act=false;AU.dt=dt;if(!pl.alive){AU.path=[];return null}
+  AU.act=false;AU.dt=dt;if((AU.mgT=(AU.mgT??4)-dt)<=0){AU.mgT=4;autoManage()}if(!pl.alive){AU.path=[];return null}
   /* fight: enemies near the hero, or near the keep at night */
   {const fv=autoFight();if(fv!==undefined)return fv}
   if(AU.mode==='fight')AU.mode='';
@@ -1083,7 +1089,7 @@ function autoTick(dt){
   if((AU.techT=(AU.techT??10)-dt)<=0){AU.techT=10;autoTech()}
   if((AU.buildT-=dt)<=0){AU.buildT=3;autoBuild()}
   /* stuck: re-plan */
-  if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5){if((AU.stuck+=dt)>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
+  if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5&&!AU.clearing){AU.stuck+=dt;if(AU.stuck>.8&&unstick())AU.stuck=.5;else if(AU.stuck>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
   if(!AU.path.length&&AU.mode==='gather'&&AU.tgt&&res.includes(AU.tgt)&&!(AU.tgt.t==='bush'&&AU.tgt.ber<=0)){const r=AU.tgt,d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<20){pl.yaw=Math.atan2(r.y-pl.y,r.x-pl.x);AU.act=true;return null}return{x:(r.x-pl.x)/d,y:(r.y-pl.y)/d}}
   if(!AU.path.length){
     AU.tgt=null;
@@ -1101,13 +1107,13 @@ function autoTick(dt){
   return autoStep()}
 /* walk to a point along a real path (around trees, rocks and walls), re-planned every `every` s, when the target moves to another tile, or when stuck */
 function autoGo(x,y,near,every){AU.go=1;const d=Math.hypot(x-pl.x,y-pl.y),tx=Math.floor(x/TS),ty=Math.floor(y/TS),gi=idx(clamp(tx,0,MW-1),clamp(ty,0,MW-1));
-  if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.3)AU.stuck+=AU.dt;else AU.stuck=0;AU.lx=pl.x;AU.ly=pl.y;
+  if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.3&&!AU.clearing){AU.stuck+=AU.dt;if(AU.stuck>.5&&unstick())AU.stuck=0}else AU.stuck=0;AU.lx=pl.x;AU.ly=pl.y;
   if(d<20&&AU.stuck<.4){AU.path=[];return{x:(x-pl.x)/(d||1),y:(y-pl.y)/(d||1)}}
-  if(AU.gi!==gi||!AU.path.length||(AU.goT-=AU.dt)<=0||AU.stuck>.6){AU.gi=gi;AU.goT=every;AU.stuck=0;
+  if(!AU.clearing&&(AU.gi!==gi||!AU.path.length||(AU.goT-=AU.dt)<=0||AU.stuck>.6)){AU.gi=gi;AU.goT=every;AU.stuck=0;
     const r=autoPath(i=>Math.abs(i%MW-tx)+Math.abs(((i/MW)|0)-ty)<=near?1:null,7000);
     if(!r){const l=d||1;return{x:(x-pl.x)/l,y:(y-pl.y)/l}}}
   return autoStep()||{x:(x-pl.x)/(d||1),y:(y-pl.y)/(d||1)}}
-function autoStep(){if(!AU.path.length)return null;const c=tileC(AU.path[0]),dx=c.x-pl.x,dy=c.y-pl.y,l=Math.hypot(dx,dy);if(l<3){AU.path.shift();return AU.path.length?autoStep():null}return{x:dx/l,y:dy/l}}
+function autoStep(){AU.clearing=false;if(!AU.path.length)return null;{const j=AU.path[0];if(AU.obs&&AU.obs.has(j)){if((resAt[j]||!npcPass(j))&&clearObstacle(j))return null;AU.obs.delete(j)}else if(!npcPass(j)){AU.path=[];return null}}const c=tileC(AU.path[0]),dx=c.x-pl.x,dy=c.y-pl.y,l=Math.hypot(dx,dy);if(l<3){AU.path.shift();return AU.path.length?autoStep():null}return{x:dx/l,y:dy/l}}
 /* keep testing across game over and victory */
 setInterval(()=>{if(!AU.on)return;if(state==='over'){if((AU.endT+=1)>=6){AU.endT=0;newGame(Object.keys(CLS)[Math.floor(Math.random()*3)]);toast('Chơi tự động: bắt đầu ván mới','good','auto')}}else if(state==='win'){if((AU.endT+=1)>=4){AU.endT=0;endless=true;state='play';$('ov').classList.add('hide')}}else AU.endT=0},1000);
 
@@ -1119,11 +1125,11 @@ const season=()=>Math.floor((day-1)/SEASON_LEN)%4;
 const has=k=>!!TECH[k];
 const roundP=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0)};
 const moodK=()=>.75+lds/200;
-const foodMul=()=>(has('granary')?1.33:1)*(season()===3?.8:1);
+const foodMul=()=>(has('granary')?1.33:1)*(season()===3?.8:1)*(1+.3*WL.garden);
 const gmul=k=>k==='w'&&has('axe')||k==='s'&&has('pick')?1.5:1;
 const hy=k=>Math.max(1,roundP(gmul(k)*(1+.35*(PK.gat||0))));
 const spellCost=()=>cls==='mage'?1:2,spellCdMax=()=>(cls==='mage'?3:6)*Math.pow(.8,PK.arc||0);
-const gDmg=g=>(g.golem?30:g.elite?18:10)*(pl.alive&&Math.abs(g.x-pl.x)<90&&Math.abs(g.y-pl.y)<90?1.2:1)*(has('sword')?1.3:1)*(1+.2*(PK.lead||0));
+const gDmg=g=>(g.spirit?22:g.golem?30:g.elite?18:10)*(pl.alive&&Math.abs(g.x-pl.x)<90&&Math.abs(g.y-pl.y)<90?1.2:1)*(has('sword')?1.3:1)*(1+.2*(PK.lead||0));
 const DIE={boss:'bruteDie',archer:'skelDie',shaman:'ghostDie',sapper:'bruteDie'};
 const NEWFOE={3:' Coi chừng hồn ma bay xuyên tường',4:' Cung thủ xương bắn tên từ xa',5:' Quỷ bom sẽ lao vào tường và phát nổ',6:' Phù thủy sẽ hồi máu cho bầy quái'};
 
@@ -1137,7 +1143,7 @@ function pickPro(){const c={w:0,s:0,f:0,b:0};for(const v of vils)if(v.pro)c[v.pr
 const CLS={knight:{n:'Hiệp sĩ',hp:140,dm:1,d:'Máu dày, giảm 20% sát thương phải nhận. Vững vàng giữa vòng vây.'},
   ranger:{n:'Cung thủ',hp:95,dm:.85,d:'Bắn tên vào quái trong tầm xa, chạy nhanh hơn 10%. Đánh từ xa an toàn.'},
   mage:{n:'Pháp sư',hp:85,dm:.8,d:'Lửa thần chỉ tốn 1 tinh thể, hồi nhanh gấp đôi, mạnh hơn 30%. Mỗi bình minh nhận 1 tinh thể.'}};
-function heroMax(){return Math.round((CLS[cls].hp+(lvl-1)*10+25*(PK.hp||0))*(has('armor')?1.4:1))}
+function heroMax(){return Math.round((CLS[cls].hp+(lvl-1)*10+25*(PK.hp||0)+40*GEAR.a)*(has('armor')?1.4:1))}
 function syncHeroMax(){const m=heroMax(),r=pl.hp/(pl.max||1);pl.max=m;pl.hp=Math.min(m,Math.max(1,r*m))}
 function heroM(){const k=cls==='knight'?'hero':'hero_'+cls;return pl.sw>0&&M[k+'S']?M[k+'S']:M[k]}
 const PERKS={str:['Sức mạnh','+20% sát thương'],hp:['Da thép','+25 máu tối đa'],spd:['Nhanh nhẹn','+12% tốc độ chạy'],ls:['Hút máu','Hồi máu bằng 8% sát thương gây ra'],
@@ -1176,7 +1182,7 @@ const WALLT={wwall:1,swall:1,gate:1,tower:1};
 function research(T){if(has(T.k)||!afford(T.c))return;for(const k in T.c)st[k]-=T.c[k];TECH[T.k]=1;ev('tech');snd('quest');toast('Đã nghiên cứu: '+T.n,'good','tech');
   if(T.k==='mason')for(const b of blds)if(WALLT[b.t]){b.max=Math.round(b.max*1.6);b.hp=Math.round(b.hp*1.6)}
   if(T.k==='armor'){syncHeroMax();upGuards(1.4)}flowDirty=true}
-function openTech(){const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='academy');
+function openTech0(){const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='academy');
   const opts=TECHS.map(T=>{const own=has(T.k),bOK=T.b==='forge'?fo:ac,rOK=!T.r||has(T.r),why=own?'đã có':!bOK?'cần xây '+BT[T.b].n:!rOK?'cần '+TECHS.find(x=>x.k===T.r).n+' trước':!afford(T.c)?'chưa đủ tài nguyên':'';
     return{t:(own?'✓ ':'')+T.n+(own?'':' · '+costTxt(T.c)),d:T.d+(why?' · '+why:''),ok:!own&&bOK&&rOK&&afford(T.c),own,f:()=>research(T)}});
   opts.push({t:'Đóng',d:''});
@@ -1186,7 +1192,7 @@ function autoTech(){const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='
 /* ---- production ---- */
 function prodPeriod(b){const d=BT[b.t];if(b.t==='farm')return d.every*(has('plow')?.65:1)*(season()===1?.85:1);return d.every}
 function produce(b){
-  if(b.t==='farm'){if(season()===3){occLabel(b,'Ruộng đóng băng vì mùa đông','fz',90);return}const n=roundP((season()===2?1.5:1)*moodK()*(1+.5*((b.lv||1)-1)));if(n>0)gain('f',n,b.x,b.y);return}
+  if(b.t==='farm'){if(season()===3&&!WL.garden&&blessD<day){occLabel(b,'Ruộng đóng băng vì mùa đông','fz',90);return}const n=roundP((season()===2?1.5:1)*moodK()*(1+.5*((b.lv||1)-1))*(blessD>=day?2:1));if(n>0)gain('f',n,b.x,b.y);return}
   if(b.t==='mine'){gain('s',Math.max(1,roundP(2*moodK()*(has('pick')?1.25:1)*(1+.5*((b.lv||1)-1)))),b.x,b.y);if(Math.random()<(has('arcane')?.5:.3)+.12*((b.lv||1)-1))setTimeout(()=>gain('c',1,b.x,b.y+4),300);return}
   b.pi++;gain(b.pi%2?'w':'s',1,b.x,b.y)}
 
@@ -1255,7 +1261,7 @@ function fireEvent(){const se=season(),E=[],add=(w,f)=>E.push([w,f]);
 /* ---- per-frame and per-dawn ---- */
 function depthTick(dt){realmTick(dt);
   if((ldsT-=dt)<=0){ldsT=2;const pop=vils.length+guards.length,se=season();
-    const tg=55+(st.f>=pop*2?10:st.f>0?0:-25)+Math.min(15,nb('fire')*3)+Math.min(30,tavLv()*10)+Math.min(9,nb('shrine')*3)+(se===3?-8:se===0?5:0);
+    const tg=55+(st.f>=pop*2?10:st.f>0?0:-25)+Math.min(15,nb('fire')*3)+Math.min(30,tavLv()*10)+Math.min(9,nb('shrine')*3)+WL.cathedral*12+(se===3?-8:se===0?5:0);
     ldsBuff*=.985;lds=clamp(Math.round(tg+ldsBuff),0,100)}
   if(phase==='day'&&!evDone&&day>=2&&phaseLen-phaseT>22){evDone=1;if(Math.random()<.7)fireEvent()}
   if(PKq>0&&!modalOn){PKq--;offerPerk();return}
@@ -1265,7 +1271,7 @@ function depthTick(dt){realmTick(dt);
     const dx=t.x-a.x,dy=t.y-a.y,l=Math.hypot(dx,dy)||1;if(l<a.sp*dt+3){eshots.splice(i,1);if(a.fb){fireSplash(a,t);continue}if(t===pl)hurtPlayer(a.dmg);else if(t.sz)hurtB(t,a.dmg);else hurtUnit(t,a.dmg);continue}
     a.x+=dx/l*a.sp*dt;a.y+=dy/l*a.sp*dt;a.vx=dx/l;a.vy=dy/l}
 }
-function dawnTick(){evDone=0;metDone=0;realmDawn();const se=season();
+function dawnTick(){evDone=0;metDone=0;realmDawn();wealthDawn();const se=season();
   if((day-1)%SEASON_LEN===0)setTimeout(()=>toast(SEASON_TXT[se],'good','season'),1600);
   if(lds<25&&vils.length>2&&Math.random()<.6){const v=vils[Math.floor(Math.random()*vils.length)];leave(v,(PRO[v.pro]||'Dân làng')+' '+v.name+' bỏ đi vì bất mãn',n=>n+' dân làng bỏ đi vì bất mãn')}
   if(day%6===0&&lairs.length<5){const s=findLairSpot(Math.random,30,44);if(s){addLair(s[0],s[1],day);setTimeout(()=>toast('Một hang ổ quỷ mới trồi lên trong bóng tối','bad','lair'),3200)}}
@@ -1282,8 +1288,8 @@ function seenB64(){let s='';for(let i=0;i<MW*MW;i+=8){let b=0;for(let j=0;j<8;j+
 function seenLoad(b){const s=atob(b);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);for(let j=0;j<8;j++)seen[i*8+j]=(c>>j)&1}fogV++}
 function saveGame(){if(state!=='play'||phase!=='day'||!keep)return;try{const bi=b=>blds.indexOf(b),q={...QC};delete q._h;
   localStorage.setItem(SK,JSON.stringify({ver:1,seed,day,phaseT,st:{...st},lvl,xp,cls,PK,TECH,lds,ldsBuff,evDone,qi,qBase,QC:q,kills,resGone,seen:seenB64(),
-    b:blds.map(b=>[b.t,b.tx,b.ty,Math.round(b.hp),Math.round(b.max),b.lv||1]),vl:vils.map(v=>[v.name,v.pro,Math.round(v.hp),bi(v.home)]),gd:guards.map(g=>[g.name||'',g.elite?1:0,Math.round(g.hp),bi(g.post),g.golem?1:0]),
-    L:lairs.map(L=>[L.tx,L.ty,Math.round(L.hp),L.max,L.lv]),p:[Math.round(pl.x),Math.round(pl.y),Math.round(pl.hp)],ch:chest?[chest.tx,chest.ty]:null,R:TP.R,oR:AU.oldR||0,sr:stars.map(s=>[s.tx,s.ty,s.hp,s.n]),md:metDone,ts:Date.now()}))}catch(e){}}
+    b:blds.map(b=>[b.t,b.tx,b.ty,Math.round(b.hp),Math.round(b.max),b.lv||1]),vl:vils.map(v=>[v.name,v.pro,Math.round(v.hp),bi(v.home)]),gd:guards.filter(g=>!g.spirit).map(g=>[g.name||'',g.elite?1:0,Math.round(g.hp),bi(g.post),g.golem?1:0]),
+    L:lairs.map(L=>[L.tx,L.ty,Math.round(L.hp),L.max,L.lv]),p:[Math.round(pl.x),Math.round(pl.y),Math.round(pl.hp)],ch:chest?[chest.tx,chest.ty]:null,R:TP.R,oR:AU.oldR||0,sr:stars.map(s=>[s.tx,s.ty,s.hp,s.n]),md:metDone,gear:GEAR,ritu:RITU,bd:blessD,ts:Date.now()}))}catch(e){}}
 function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}if(!o||o.ver!==1)return chooseClass();
   closeModal();genWorld(o.seed);for(const L of lairs)tiles[idx(L.tx,L.ty)]=0;lairs=[];
   for(const i of o.resGone){const r=resAt[i];if(r){resAt[i]=null;const j=res.indexOf(r);if(j>=0)res.splice(j,1)}}resGone=o.resGone.slice();
@@ -1295,7 +1301,7 @@ function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem(SK)||'null'
   for(const[nm,pro,hp,hi]of o.vl){const h=blds[hi],v=newVil(h&&h.t==='house'?h:keep);v.name=nm;v.pro=pro;v.hp=hp}
   for(const[nm,el,hp,pi,gl]of o.gd){const g=newGuard(blds[pi]||keep,{elite:el,name:nm,golem:gl});g.hp=Math.min(g.max,hp)}
   Object.assign(pl,{x:o.p[0],y:o.p[1],alive:true,rt:0,sw:0,cd:0,hurt:0,hun:100,yaw:1.57});pl.max=heroMax();pl.hp=Math.min(pl.max,o.p[2]);
-  TP=mkPlan(o.R||12);AU.oldR=o.oR||0;stars=(o.sr||[]).map(a=>mkStar(a[0],a[1],a[2],a[3]));metDone=o.md||0;
+  TP=mkPlan(o.R||12);AU.oldR=o.oR||0;stars=(o.sr||[]).map(a=>mkStar(a[0],a[1],a[2],a[3]));metDone=o.md||0;GEAR=o.gear||{w:0,a:0};RITU=o.ritu||{};blessD=o.bd||0;pl.max=heroMax();pl.hp=Math.min(pl.max,o.p[2]);
   chest=o.ch?{tx:o.ch[0],ty:o.ch[1],x:(o.ch[0]+.5)*TS,y:(o.ch[1]+.5)*TS,yaw:0,sp:0}:null;
   camX=pl.x;camY=pl.y;computeFlow();refreshBar();state='play';$('ov').classList.add('hide');updHud(true);
   toast('Tiếp tục ván cũ: Ngày '+day+' · '+CLS[cls].n,'good','phase')}
@@ -1360,9 +1366,10 @@ function doUpgrade(tx,ty){if(!inMap(tx,ty))return;const b=bAt[idx(tx,ty)];if(!b)
   if(!canUp(b)){snd('error');label(b.x,b.y,BT[b.t].n+(UPC[b.t]?' đã ở cấp cao nhất':' không nâng cấp được'),'#ffb4a8','err',1.8);return}
   const c=upCost(b);if(!afford(c)){snd('error');label(b.x,b.y,'Nâng '+BT[b.t].n+' cần '+costTxt(c),'#ffb4a8','err',2.2);return}
   const t=b.t,n=upgradeB(b);selT=SEL_IDLE;label(n.x,n.y,BT[n.t].n+' cấp '+(n.lv||1)+': '+UPN[t],'#ffe08a','up',2.6);updHud(true)}
-function autoUpgrade(){if(st.w<200||st.s<150)return false;
-  for(const t of[...(st.f<(vils.length+guards.length)*6?['farm']:[]),'keep','barracks','tower','house','farm','mine','mage','shrine','fire','tavern','gate','swall','camp']){let best=null;
-    for(const b of blds)if(b.t===t&&canUp(b)){const c=upCost(b);let ok=true;for(const k in c)if(st[k]-c[k]<(k==='w'?160:k==='s'?100:k==='c'?2:30)){ok=false;break}if(ok&&(!best||(b.lv||1)<(best.lv||1)))best=b}
+function wonderGoal(){if(day<8)return null;for(const t of['garden','cathedral','spire'])if(!cntT(t))return BT[t].cost;return null}
+function autoUpgrade(){if(st.w<200||st.s<150)return false;const G=wonderGoal(),starving=st.f<(vils.length+guards.length)*6;
+  for(const t of[...(st.f<(vils.length+guards.length)*6?['farm']:[]),'keep','barracks','tower','house','farm','mine','mage','shrine','fire','tavern','gate','swall','camp','market','garden','cathedral','spire']){let best=null;
+    for(const b of blds)if(b.t===t&&canUp(b)){const c=upCost(b);let ok=true;for(const k in c)if(st[k]-c[k]<(k==='w'?160:k==='s'?100:k==='c'?2:30)+(G&&!(starving&&t==='farm')&&t!=='keep'?(G[k]||0):0)){ok=false;break}if(ok&&(!best||(b.lv||1)<(best.lv||1)))best=b}
     if(best){upgradeB(best);return true}}
   return false}
 
@@ -1444,7 +1451,7 @@ function fireSplash(a,t){burst(t.x,t.y,4,'fire',26,55,.8,1.8);snd('rockBreak',t.
   for(const u of vils.concat(guards))if(u!==t&&!u.hid&&Math.hypot(u.x-t.x,u.y-t.y)<22)hurtUnit(u,10)}
 
 /* ---- per-frame: moon shrines strike at night, stars twinkle, beams fade ---- */
-function realmTick(dt){
+function realmTick(dt){wealthTick(dt);
   if(phase==='night')for(const b of blds)if(b.t==='shrine'){b.mc=(b.mc||0)-dt;if(b.mc>0)continue;const lv=b.lv||1,R=150+20*(lv-1);let t=null,bh=0;
     for(const e of ens){if(e.hp<=bh)continue;if(Math.hypot(e.x-b.x,e.y-b.y)<R){bh=e.hp;t=e}}
     if(!t){b.mc=.6;continue}b.mc=4-.8*(lv-1);beams.push({x:t.x,y:t.y,t:.5});burst(t.x,t.y,4,'#cfe8ff',14,40);snd('zap',t.x,t.y,.8);hitEnemy(t,(35+day*3)*(1+.5*(lv-1))*(t.t==='ghost'?2:1),b)}
@@ -1472,6 +1479,136 @@ function patrol(){if((AU.idle=(AU.idle||0)-AU.dt)>0)return null;AU.idle=2+Math.r
   const[tx,ty]=W[Math.floor(Math.random()*W.length)];AU.mode='patrol';
   if(autoPath(i=>Math.abs(i%MW-tx)+Math.abs(((i/MW)|0)-ty)<=1?1:null,6000))return autoStep();return null}
 
+/* ================= wealth: wonders, market, rituals, legendary gear; and the auto hero clears its own way ================= */
+let GEAR={w:0,a:0},RITU={},blessD=0,strikes=[],zaps=[];
+const WL={cathedral:0,spire:0,garden:0};
+
+/* ---- models ---- */
+function mMarket(){const v=new Vox(32,32,30);v.box(0,0,0,32,32,1,(x,y)=>(x+y)%4<2?P.stoneL:P.stone);
+  const stall=(x0,y0,c1,c2)=>{v.box(x0,y0,1,x0+12,y0+9,7,P.plank);v.box(x0,y0,7,x0+12,y0+9,8,P.logD);
+    for(const[x,y]of[[x0,y0],[x0+11,y0],[x0,y0+8],[x0+11,y0+8]])v.box(x,y,8,x+1,y+1,16,P.logD);
+    for(let z=16;z<21;z++){const k=z-16;v.box(x0-1+k,y0-1,z,x0+13-k,y0+10,z+1,(x)=>((x-x0)>>1)%2?c1:c2)}
+    v.box(x0+2,y0+2,8,x0+5,y0+5,10,C('#d0304a'));v.box(x0+6,y0+3,8,x0+9,y0+6,10,P.wheat);v.box(x0+3,y0+6,8,x0+6,y0+8,9,C('#9a5fe0'))};
+  stall(2,3,C('#c8372d'),C('#f1e3b0'));stall(18,3,C('#35539a'),C('#f1e3b0'));stall(10,19,C('#3f7b33'),C('#e2b84a'));
+  v.box(26,24,1,30,28,5,P.plank);v.box(27,25,5,29,27,6,P.gold);v.box(2,25,1,6,29,4,P.log);return bake(v)}
+function mCathedral(){const v=new Vox(48,48,72),W=(x,y,z)=>{const h=hash(x,y,z);return h<.2?C('#d8d2c2'):h<.6?C('#ece6d6'):C('#f6f1e4')},G=P.gold;
+  v.box(2,2,0,46,46,3,W);v.box(6,10,3,42,38,26,W);
+  for(let z=26;z<40;z++){const hw=15-(z-26)*1.1;if(hw<.5)break;v.box(5,Math.round(24-hw),z,43,Math.round(24+hw),z+1,(x,y,zz)=>zz%2?C('#3d5a8a'):C('#2c4370'))}
+  for(const x of[11,19,27,35])v.box(x,37,10,x+3,38,20,C('#7ab8ff'));v.ball(24,38,30,4,1,4,(x,y,z)=>hash(x,y,z)<.5?C('#ff6a6a'):C('#7ab8ff'));
+  v.box(19,37,3,29,38,16,P.logD);v.box(18,37,16,30,38,18,G);
+  v.box(17,17,26,31,31,50,W);v.cone(24,24,9,.4,50,66,(x,y,z)=>z%3?C('#3d5a8a'):G);v.box(23,23,66,25,25,70,G);v.ball(24,24,70,2.5,1,2.5,G);
+  for(const[x,y]of[[6,10],[42,10],[6,38],[42,38]]){v.cyl(x,y,3.2,3,34,W);v.cone(x,y,4,.4,34,44,G)}return bake(v)}
+function mSpire(){const v=new Vox(48,48,86),D=(x,y,z)=>{const h=hash(x,y,z);return h<.3?C('#2a2438'):C('#3a3150')},X=(x,y,z)=>{const h=hash(x,y,z);return z>70||h<.15?C('#efd6ff'):h<.55?C('#b07cf0'):C('#7a3fc0')};
+  v.box(2,2,0,46,46,4,D);v.box(7,7,4,41,41,10,D);v.box(12,12,10,36,36,16,D);
+  for(const[x,y]of[[9,9],[39,9],[9,39],[39,39]]){v.cone(x,y,2.4,.3,4,24,X)}
+  v.cone(24,24,8,.6,16,78,X,.4);v.ball(24,24,82,3,3,3,C('#ffffff'));
+  for(let a=0;a<6;a++){const an=a/6*TAU,x=24+Math.cos(an)*14,y=24+Math.sin(an)*14;v.ball(x,y,40+(a%3)*8,1.6,1.6,2.6,X)}return bake(v)}
+function mGarden(){const v=new Vox(48,48,46),S=(x,y,z)=>hash(x,y,z)<.3?C('#b8a27a'):C('#cdb98a'),L=mix(P.g1,P.g2,P.g3,P.g1);
+  for(let i=0;i<4;i++){const o=2+i*5,z0=i*8;v.box(o,o,z0,48-o,48-o,z0+6,S);v.box(o,o,z0+6,48-o,48-o,z0+8,L);
+    for(let k=o+2;k<48-o-2;k+=4){v.ball(k,o+1,z0+8,1.4,1.4,1.6,mix(P.berry,C('#ff9ad5'),P.g3));v.ball(o+1,k,z0+8,1.4,1.4,1.6,mix(C('#ffd76a'),P.g3))}}
+  v.cyl(24,24,1.6,32,40,P.trunk);v.ball(24,24,42,5,5,4,L,.3);
+  v.box(22,40,0,26,47,32,(x,y,z)=>hash(x,y,z)<.4?C('#9fd0ff'):C('#5a8fd6'));v.box(18,43,0,30,48,2,C('#5a8fd6'));return bake(v)}
+
+/* ---- wonders, rituals and the market ---- */
+const RIT=[{k:'met',n:'Mưa sao băng',c:40,d:'Ban đêm: 14 thiên thạch giáng xuống bầy quái quanh thành',night:1},
+  {k:'res',n:'Phục hồi thành trì',c:30,d:'Mọi công trình lập tức hồi đầy máu'},
+  {k:'bless',n:'Ban phước mùa màng',c:25,d:'2 ngày: ruộng gấp đôi sản lượng, không đóng băng'},
+  {k:'spirit',n:'Triệu hồi Tinh linh',c:50,d:'4 hiệp sĩ tinh linh chiến đấu tới bình minh',night:1}];
+const TRADES=[['s','w',30,12],['w','s',30,12],['f','w',20,8],['f','s',20,8],['s','c',40,3],['w','c',40,3],['c','w',5,30],['c','s',5,30]];
+const WN={knight:['Kiếm thép ròng','Kiếm Lửa Ngục','Kiếm Sấm Sét','Kiếm Vảy Rồng','Thánh Kiếm Bình Minh'],ranger:['Cung sừng','Cung Gió Bắc','Cung Ánh Trăng','Cung Vảy Rồng','Thần Cung Lạc Hồng'],mage:['Trượng pha lê','Trượng Băng Hà','Trượng Sấm Sét','Trượng Vảy Rồng','Thần Trượng Tinh Tú']};
+const AN=['Giáp da cứng','Giáp lưới','Giáp tấm','Giáp vảy Rồng','Giáp Thánh Quang'];
+const WC=[{s:80,c:5},{s:200,c:20},{s:400,c:60},{s:800,c:150},{s:1500,c:300}],AC=[{w:60,s:80},{w:150,s:200,c:10},{w:300,s:400,c:40},{w:600,s:800,c:100},{w:1000,s:1500,c:250}];
+const mktM=()=>{let m=0;for(const b of blds)if(b.t==='market')m=Math.max(m,1+.25*((b.lv||1)-1));return m};
+function trade(T,times){const[a,b,n,out]=T,m=mktM();if(!m)return 0;const k=Math.min(times||5,Math.floor(st[a]/n));if(k<1)return 0;st[a]-=n*k;const g=Math.floor(out*m)*k;st[b]+=g;return g}
+function ritual(k){const R=RIT.find(r=>r.k===k);if(!R||st.c<R.c||RITU[k]===day+(phase==='night'?.5:0))return false;if(R.night&&phase!=='night')return false;
+  st.c-=R.c;RITU[k]=day+(phase==='night'?.5:0);snd('spell',keep.x,keep.y);shake=Math.max(shake,.3);
+  if(k==='met'){const L=ens.filter(e=>Math.hypot(e.x-keep.x,e.y-keep.y)<(TP.R+8)*TS).sort((a,b)=>b.hp-a.hp).slice(0,14);L.forEach((e,i)=>strikes.push({e,t:.25+i*.14}));toast('Mưa sao băng trút xuống bầy quái!','good','rit')}
+  else if(k==='res'){for(const b of blds){b.hp=b.max;b.rep=0}flowDirty=true;burst(keep.x,keep.y,20,'#ffe9a0',40,90,1,1.6);toast('Ánh sáng phục hồi mọi công trình','good','rit')}
+  else if(k==='bless'){blessD=day+1;toast('Ruộng đồng được ban phước suốt 2 ngày','good','rit')}
+  else if(k==='spirit'){for(let i=0;i<4;i++){const g=newGuard(keep,{spirit:1,name:'Tinh linh'});const a=i/4*TAU;g.x=keep.x+Math.cos(a)*30;g.y=keep.y+Math.sin(a)*30;burst(g.x,g.y,6,'#bfe8ff',14,40)}toast('4 hiệp sĩ tinh linh hiện ra canh giữ Dạ Thành','good','rit')}
+  updHud(true);return true}
+function buyGear(kind){const i=GEAR[kind];if(i>=5||!blds.some(b=>b.t==='forge'))return false;const c=(kind==='w'?WC:AC)[i];if(!afford(c))return false;for(const k in c)st[k]-=c[k];GEAR[kind]++;
+  if(kind==='a')syncHeroMax();snd('quest');burst(pl.x,pl.y,10,'#ffe08a',22,45,.9,1.4);toast('Rèn xong: '+(kind==='w'?WN[cls][i]:AN[i]),'good','gear');return true}
+function openTech(pg){pg=pg||'tech';const tabs={tech:['Công nghệ','Nghiên cứu ở Lò rèn và Học viện'],gear:['Trang bị','Vũ khí và giáp huyền thoại cho anh hùng'],market:['Chợ','Đổi tài nguyên dư lấy thứ đang thiếu'],ritual:['Nghi lễ','Phép thuật cấp cao dùng tinh thể']};
+  const opts=[],again=()=>setTimeout(()=>openTech(pg),0);
+  const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='academy');let txt='';
+  if(pg==='tech'){txt='Lò rèn mở công cụ, vũ khí và giáp. Học viện mở phép thuật. Công nghệ có hiệu lực suốt ván.';
+    for(const T of TECHS){const own=has(T.k),bOK=T.b==='forge'?fo:ac,rOK=!T.r||has(T.r),why=own?'đã có':!bOK?'cần xây '+BT[T.b].n:!rOK?'cần '+TECHS.find(x=>x.k===T.r).n+' trước':!afford(T.c)?'chưa đủ tài nguyên':'';
+      opts.push({t:(own?'✓ ':'')+T.n+(own?'':' · '+costTxt(T.c)),d:T.d+(why?' · '+why:''),ok:!own&&bOK&&rOK&&afford(T.c),own,f:()=>{research(T);again()}})}}
+  else if(pg==='gear'){txt=fo?'Thợ rèn Dạ Thành rèn vũ khí và giáp huyền thoại. Mỗi bậc mạnh hơn hẳn bậc trước.':'Cần xây Lò rèn để rèn trang bị.';
+    for(const[kind,names,costs,eff]of[['w',WN[cls],WC,'+25% sát thương'],['a',AN,AC,'+40 máu tối đa']]){const i=GEAR[kind];
+      opts.push(i>=5?{t:'✓ '+names[4],d:'Đã đạt bậc cao nhất',ok:false,own:1}:{t:names[i]+' · '+costTxt(costs[i]),d:'Bậc '+(i+1)+'/5: '+eff+(i?' (đang dùng '+names[i-1]+')':''),ok:fo&&afford(costs[i]),f:()=>{buyGear(kind);again()}})}}
+  else if(pg==='market'){const m=mktM();txt=m?'Thương nhân mua bán quanh năm. Mỗi lần đổi tối đa 5 lượt. Nâng cấp Chợ để được giá tốt hơn.':'Cần xây Chợ để đổi hàng.';
+    for(const T of TRADES){const[a,b,n,out]=T,k=Math.min(5,Math.floor(st[a]/n));opts.push({t:'Đổi '+n+' '+NAMES[a]+' → '+Math.floor(out*(m||1))+' '+NAMES[b],d:k?'Lần này: '+n*k+' '+NAMES[a]+' lấy '+Math.floor(out*(m||1))*k+' '+NAMES[b]:'Chưa đủ '+NAMES[a],ok:!!m&&k>0,f:()=>{trade(T);snd('chest');again()}})}}
+  else{txt=ac?'Các pháp sư Học viện dâng tinh thể để thi triển nghi lễ. Mỗi nghi lễ dùng được một lần mỗi ngày và mỗi đêm.':'Cần xây Học viện để làm nghi lễ.';
+    for(const R of RIT){const used=RITU[R.k]===day+(phase==='night'?.5:0),why=!ac?'cần Học viện':used?'đã làm hôm nay':R.night&&phase!=='night'?'chỉ dùng ban đêm':st.c<R.c?'chưa đủ tinh thể':'';
+      opts.push({t:R.n+' · '+R.c+' tinh thể',d:R.d+(why?' · '+why:''),ok:!why,f:()=>{ritual(R.k)}})}}
+  for(const k in tabs)if(k!==pg)opts.push({t:'» '+tabs[k][0],d:tabs[k][1],f:()=>setTimeout(()=>openTech(k),0)});
+  opts.push({t:'Đóng',d:''});modal(tabs[pg][0],txt,opts,true)}
+
+/* ---- per-frame: wonder levels, the crystal spire's lightning, falling stars of the ritual, cathedral healing ---- */
+function wealthTick(dt){WL.cathedral=WL.spire=WL.garden=0;let sp=null;for(const b of blds)if(WL[b.t]!==undefined){WL[b.t]=b.lv||1;if(b.t==='spire')sp=b}
+  if(sp&&phase==='night'){sp.zc=(sp.zc||0)-dt;if(sp.zc<=0){const lv=sp.lv||1,L=[];for(const e of ens)if(Math.hypot(e.x-sp.x,e.y-sp.y)<260)L.push(e);
+    if(L.length){sp.zc=6-lv;L.sort((a,b)=>Math.hypot(a.x-sp.x,a.y-sp.y)-Math.hypot(b.x-sp.x,b.y-sp.y));let px=sp.x,py=sp.y,pz=70;
+      for(const e of L.slice(0,4+2*lv)){zaps.push({x0:px,y0:py,z0:pz,x1:e.x,y1:e.y,t:.35});px=e.x;py=e.y;pz=8;hitEnemy(e,(50+day*5)*lv,sp)}snd('zap',sp.x,sp.y,1)}else sp.zc=.7}}
+  for(let i=zaps.length-1;i>=0;i--)if((zaps[i].t-=dt)<=0)zaps.splice(i,1);
+  for(let i=strikes.length-1;i>=0;i--){const s=strikes[i];if((s.t-=dt)>0)continue;strikes.splice(i,1);const e=s.e;if(!ens.includes(e))continue;
+    for(let j=0;j<14;j++)parts.push({x:e.x-28+j*2,y:e.y-28+j*2,z:60-j*4.2,vx:0,vy:0,vz:-8,life:.25+j*.012,max:.45,col:j%2?'#bfe8ff':'fire',size:1.8,g:0});
+    burst(e.x,e.y,4,'fire',18,50,.7,1.6);snd('rockBreak',e.x,e.y,.6);shake=Math.max(shake,.15);const dm=120+day*10;for(const o of ens.slice())if(Math.hypot(o.x-e.x,o.y-e.y)<26)hitEnemy(o,o===e?dm:dm*.5,pl)}
+  if(WL.cathedral){const h=2*WL.cathedral*dt;if(pl.alive&&TP.inTown(pl.x/TS|0,pl.y/TS|0))pl.hp=Math.min(pl.max,pl.hp+h);for(const u of guards)if(u.hp<u.max)u.hp=Math.min(u.max,u.hp+h);for(const u of vils)if(u.hp<u.max)u.hp=Math.min(u.max,u.hp+h)}}
+function wealthDawn(){guards=guards.filter(g=>!g.spirit);if(WL.cathedral)for(const b of blds)b.hp=Math.min(b.max,b.hp+b.max*.25*WL.cathedral)}
+function drawZaps(){for(const z of zaps){const p=w2s(z.x0,z.y0,z.z0),q=w2s(z.x1,z.y1,8),k=z.t/.35;ctx.globalAlpha=k;ctx.strokeStyle='#c48bff';ctx.lineWidth=zoom*2.2;ctx.beginPath();ctx.moveTo(p.x,p.y);
+  const mx=(p.x+q.x)/2+(Math.random()-.5)*14,my=(p.y+q.y)/2+(Math.random()-.5)*14;ctx.lineTo(mx,my);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=zoom*.8;ctx.stroke()}ctx.globalAlpha=1}
+function wonderSpots(){const C=TP.C,R=TP.R,L=[];
+  for(let y=C-R-8;y<=C+R+6;y++)for(let x=C-R-8;x<=C+R+6;x++){if(x<2||y<2||x>MW-5||y>MW-5)continue;if(x+2>=C-2&&x<=C+2||y+2>=C-2&&y<=C+2)continue;
+    let ok=true,lo=99,hi=0;
+    for(let yy=y-1;yy<=y+3&&ok;yy++)for(let xx=x-1;xx<=x+3;xx++){const i=idx(xx,yy),b=bAt[i],core=xx>=x&&xx<x+3&&yy>=y&&yy<y+3;
+      if(!seen[i]||tiles[i]||b&&b.t!=='farm'||core&&resAt[i]){ok=false;break}const c=Math.max(Math.abs(xx-C),Math.abs(yy-C));if(c<lo)lo=c;if(c>hi)hi=c}
+    if(!ok||!(hi<R-1||lo>R+1))continue;L.push([x,y,Math.hypot(x+1-C,y+1-C)+(lo>R?40:0)])}
+  L.sort((a,b)=>a[2]-b[2]);return L.slice(0,12)}
+function clearFarms(tx,ty){const seenB=new Set();for(let y=ty;y<ty+3;y++)for(let x=tx;x<tx+3;x++){const b=bAt[idx(x,y)];if(b&&b.t==='farm'&&!seenB.has(b)){seenB.add(b);removeB(b);for(const k in BT.farm.cost)st[k]+=BT.farm.cost[k]}}}
+
+/* ---- auto-play manages the treasury: trades surplus, forges gear, casts rituals, raises wonders ---- */
+function autoManage(){const pop=vils.length+guards.length;
+  if(mktM()){if(st.w<200&&st.s>500)trade(TRADES[0]);else if(st.s<150&&st.w>500)trade(TRADES[1]);
+    if(st.f>800+pop*10)trade(st.w<st.s?TRADES[2]:TRADES[3]);if(st.c>400)trade(st.w<st.s?TRADES[6]:TRADES[7])}
+  for(const kind of['w','a']){const i=GEAR[kind];if(i<5){const c=(kind==='w'?WC:AC)[i];let ok=true;const G=i>=2?wonderGoal():null;for(const k in c)if(st[k]-c[k]<(k==='c'?20:150)+(G?(G[k]||0):0))ok=false;if(ok)buyGear(kind)}}
+  if(blds.some(b=>b.t==='academy')){
+    if(phase==='night'&&ens.length>=18&&st.c>=40)ritual('met');
+    if(phase==='night'&&ens.length>=30&&st.c>=60)ritual('spirit');
+    let miss=0;for(const b of blds)miss+=b.max-b.hp;if(miss>1500&&st.c>=30)ritual('res');
+    if(season()>=2&&st.f<pop*8&&st.c>=25)ritual('bless')}}
+function autoWonder(){if(day<7||phase!=='day')return false;
+  for(const t of['garden','cathedral','spire']){if(cntT(t))continue;const c=BT[t].cost;let ok=true;for(const k in c)if(st[k]-c[k]<(k==='c'?20:120))ok=false;if(!ok)continue;
+    const L=wonderSpots();if(L.length)clearFarms(L[0][0],L[0][1]);if(planPlace(t,L)){toast('Kỳ quan '+BT[t].n+' đã được dựng lên!','good','wonder');snd('horn');return true}}
+  return false}
+
+/* ---- auto-play pathing that can clear the way: chop trees, break rocks, pull up bushes, and as a last resort take down a building ---- */
+const CP_D=new Float64Array(MW*MW),CP_P=new Int32Array(MW*MW),CP_HI=new Int32Array(MW*MW*4),CP_HD=new Float64Array(MW*MW*4);
+function clearCost(j){if(tiles[j])return -1;const r=resAt[j];if(r)return r.t==='rock'?7:r.t==='bush'?3:5;const b=bAt[j];if(b){if(b.t==='farm'||b.t==='gate')return 1;if(b.t==='keep')return -1;return 150}return 1}
+function clearPath(goal,maxN){const s=idx(clamp(Math.floor(pl.x/TS),0,MW-1),clamp(Math.floor(pl.y/TS),0,MW-1)),HI=CP_HI,HD=CP_HD,cap=HI.length;CP_D.fill(Infinity);let n=0,it=0;
+  const push=(i,d)=>{if(n>=cap)return;let k=n++;while(k>0){const p=(k-1)>>1;if(HD[p]<=d)break;HI[k]=HI[p];HD[k]=HD[p];k=p}HI[k]=i;HD[k]=d};
+  CP_D[s]=0;CP_P[s]=s;push(s,0);
+  while(n>0&&it++<(maxN||12000)){const i=HI[0],d=HD[0];n--;
+    if(n>0){const li=HI[n],ld=HD[n];let k=0;for(;;){const l=2*k+1;if(l>=n)break;let m=l;if(l+1<n&&HD[l+1]<HD[l])m=l+1;if(HD[m]>=ld)break;HI[k]=HI[m];HD[k]=HD[m];k=m}HI[k]=li;HD[k]=ld}
+    if(d>CP_D[i])continue;
+    if(i!==s){const g=goal(i);if(g){const path=[],obs=new Set();let k=i,z=0;while(k!==s&&z++<MW*MW){path.push(k);if(clearCost(k)>1)obs.add(k);k=CP_P[k]}path.reverse();return{path,g,obs}}}
+    const x=i%MW,y=(i/MW)|0;for(let q=0;q<4;q++){const nx=x+DX4[q],ny=y+DY4[q];if(nx<0||ny<0||nx>=MW||ny>=MW)continue;const j=ny*MW+nx,c=clearCost(j);if(c<0)continue;const nd=d+c;if(nd<CP_D[j]){CP_D[j]=nd;CP_P[j]=i;push(j,nd)}}}
+  return null}
+/* the next tile of a clearing path holds an obstacle: deal with it from where the hero stands */
+function clearObstacle(j){const r=resAt[j],c=tileC(j);pl.yaw=Math.atan2(c.y-pl.y,c.x-pl.x);AU.clearing=true;
+  if(r){if(pl.cd<=0){pl.cd=.36;pl.sw=.2;if(r.t==='bush'){snd('chop',r.x,r.y);if(r.ber>0)gain('f',r.ber,r.x,r.y);destroyRes(r,pl)}else gather(r)}
+    if(time-(AU.clT||-9)>4){AU.clT=time;label(pl.x,pl.y,r.t==='rock'?'Đập đá mở đường':r.t==='bush'?'Nhổ bụi mở đường':'Đốn cây mở đường','#f1e3b0','clr',1.6)}return true}
+  const b=bAt[j];if(b&&b.t!=='farm'&&b.t!=='gate'&&b.t!=='keep'){const k=BT[b.t].cost;for(const q in k)st[q]+=k[q];snd('demolish',b.x,b.y);burst(b.x,b.y,6,'#a9763f',12,40);removeB(b);
+    label(pl.x,pl.y,'Dỡ tạm '+BT[b.t].n+' để đi qua (hoàn đủ vật liệu)','#f1e3b0','clr',2.2);return true}
+  return false}
+/* physically stuck against a tree or rock beside the path: chop it */
+function unstick(){let r0=null,bd=1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=Math.floor(pl.x/TS)+dx,ty=Math.floor(pl.y/TS)+dy;if(!inMap(tx,ty))continue;const r=resAt[idx(tx,ty)];if(!r)continue;const d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<bd){bd=d;r0=r}}
+  if(r0&&bd<pl.r+5+4){AU.clearing=true;pl.yaw=Math.atan2(r0.y-pl.y,r0.x-pl.x);if(pl.cd<=0){pl.cd=.36;pl.sw=.2;if(r0.t==='bush')destroyRes(r0,pl);else gather(r0)}return true}
+  return false}
+
+Object.assign(UPC,{market:[{w:80,s:60},{w:160,s:160,c:10}],cathedral:[{w:800,s:1000,c:150},{w:1600,s:2000,c:300}],spire:[{s:1200,c:300},{s:2400,c:600}],garden:[{w:1000,s:500,f:800},{w:2000,s:1000,f:1500}]});
+Object.assign(UPN,{market:'đổi hàng được giá hơn 25%',cathedral:'hồi máu và lòng dân mạnh hơn',spire:'sét mạnh hơn, đánh nhiều quái hơn',garden:'tiết kiệm lương thực, dân làm giỏi hơn'});
 /* ---------- minimap ---------- */
 const mm=$('mm'),mg=mm.getContext('2d');let mmT=0;
 function drawMini(){
@@ -1522,7 +1659,7 @@ function doBuild(w){
   if(sel==='up'){doUpgrade(tx0,ty0);return}if(sel==='demo'){if(!inMap(tx0,ty0))return;const b=bAt[idx(tx0,ty0)];if(!b||b.t==='keep')return;snd('demolish',b.x,b.y);const c=BT[b.t].cost;for(const k in c)st[k]+=Math.floor(c[k]/2);burst(b.x,b.y,6,'#a9763f',12,40);removeB(b);return}
   const d=BT[sel],tx=Math.floor(w.x/TS-(d.sz-1)/2),ty=Math.floor(w.y/TS-(d.sz-1)/2);
   if(!afford(d.cost)){snd('error');label(w.x,w.y,'Cần '+costTxt(d.cost),'#ffb4a8','err',1.8);return}
-  if(!canPlace(sel,tx,ty)){snd('error');label(w.x,w.y,sel==='mine'?'Hầm mỏ chỉ đào được trên vùng đá xám':'Không thể xây ở đây','#ffb4a8','err',1.8);return}
+  if(!canPlace(sel,tx,ty)){snd('error');label(w.x,w.y,d.unique&&blds.some(b=>b.t===sel)?'Mỗi kỳ quan chỉ dựng được một lần':sel==='mine'?'Hầm mỏ chỉ đào được trên vùng đá xám':'Không thể xây ở đây','#ffb4a8','err',1.8);return}
   for(const k in d.cost)st[k]-=d.cost[k];selT=SEL_IDLE;const b=placeB(sel,tx,ty);if(sel==='wwall'||sel==='swall')ev('wall');snd(sel==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);
   if(sel==='mine')occLabel(b,'Hầm mỏ: đá đều đặn, đôi khi có tinh thể','mb',60);else if(sel==='house')occLabel(b,'Dân làng sắp dọn đến','hb',60);else if(sel==='barracks')occLabel(b,'Doanh trại tuyển lính bằng lương thực','bb',60);
   updHud(true);
