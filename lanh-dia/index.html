@@ -112,6 +112,12 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
 @container (max-width:300px){#res{display:grid;grid-template-columns:auto auto;gap:2px 9px;padding:4px 7px}#res .r{gap:3px}#res b{font-size:18px;min-width:0;line-height:1}#res svg{width:15px;height:15px}}
 @media (pointer:coarse){.keys{display:none}.thint{display:block!important}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+#modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,470px);max-height:84vh;overflow:auto;padding:14px 16px;z-index:40;overscroll-behavior:contain;touch-action:pan-y;background:#12180e!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+#modal h3{font:800 26px/1.1 'Handjet',sans-serif;margin:0 0 6px;color:#ffe08a}#modal p{margin:0 0 10px;color:#ddd5bd;font-size:17px}
+.mopts{display:grid;gap:6px;margin:0 0 4px}.mb{display:grid;gap:1px;text-align:left;padding:7px 10px;background:#1a2215;border:2px solid #4a5a3b;border-radius:5px;color:var(--ink);font:600 19px/1.15 'Handjet',sans-serif;cursor:pointer}
+.mb small{color:var(--mut);font-size:15px;font-weight:500;line-height:1.2}.mb:hover:not(:disabled){border-color:#8fa874;background:#223019}.mb:disabled{cursor:default;color:#7d7a6c;border-color:#323b2a;background:#151b11}.mb:disabled small{color:#6a6a5c}.mb.own{border-color:#5f8f48;opacity:.7}
+.rots button.wide{width:auto;flex:1;min-width:100%;font-size:16px}.md{background:#6fcf5a}
+@media(max-width:640px){#modal h3{font-size:22px}#modal p{font-size:15px}.mb{font-size:17px;padding:5px 8px}.mb small{font-size:14px}}
 </style>
 </head>
 <body>
@@ -124,6 +130,7 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
         <div class="st"><span>Máu</span><div class="bar"><i id="bhp" class="hp"></i></div></div>
         <div class="st"><span>No</span><div class="bar"><i id="bhu" class="hu"></i></div></div>
         <div class="st"><span>Thành</span><div class="bar"><i id="bke" class="ke"></i></div></div>
+        <div class="st"><span>Lòng</span><div class="bar"><i id="bmd" class="md"></i></div></div>
         <div class="st"><span id="lvl">Cấp 1</span><div class="bar xpb"><i id="bxp" class="xp"></i></div></div>
       </div>
     </div>
@@ -139,6 +146,7 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
       <div class="rots"><button id="rl" aria-label="Xoay trái">⟲</button><button id="rr" aria-label="Xoay phải">⟳</button></div>
       <div class="rots snd"><button id="bm" title="Nhạc (M)">Nhạc</button><button id="bs" title="Hiệu ứng âm thanh (N)">Tiếng</button></div>
       <div class="rots"><button id="ba" class="auto" title="Chơi tự động (P)" aria-pressed="false">Tự động</button></div>
+      <div class="rots"><button id="bt" class="wide" title="Công nghệ (T)">Công nghệ</button></div>
     </div>
   </div>
   <div id="bossbar" hidden><b>Chúa Quỷ</b><div class="bar"><i id="bbo"></i></div></div>
@@ -149,9 +157,10 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
   <button id="spell" aria-label="Lửa thần">Lửa<br>thần<i></i></button>
   <div id="dead">Bạn đã gục ngã…</div>
 </div>
+<div id="modal" class="panel" role="dialog" aria-modal="true" hidden></div>
 <div id="ov"><div class="card panel" id="card">
   <div class="brand"><svg width="54" height="62" viewBox="0 0 27 31" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h23v14c0 7-6 11-11.5 14C8 27 2 23 2 16z" fill="#2a1712" stroke="#e2b84a" stroke-width="2"/><rect x="7" y="13" width="13" height="9" fill="#8e9096"/><rect x="7" y="10" width="3" height="3" fill="#8e9096"/><rect x="12" y="10" width="3" height="3" fill="#8e9096"/><rect x="17" y="10" width="3" height="3" fill="#8e9096"/><rect x="12" y="17" width="3" height="5" fill="#1a0e0a"/><rect x="18" y="5" width="4" height="4" fill="#ffe08a"/><rect x="17" y="6" width="1" height="2" fill="#ffe08a"/><rect x="11" y="15" width="1" height="1" fill="#ff9a2e"/><rect x="15" y="15" width="1" height="1" fill="#ff9a2e"/></svg><h1>Dạ Thành</h1></div><p class="tag">Giữ lửa đến bình minh</p>
-  <p>Thành trì cuối cùng của vương quốc đứng giữa vùng đất bị bóng tối nuốt chửng. Ban ngày, hãy tiến vào màn đêm chưa ai đặt chân để mở bản đồ, đốn gỗ, đập đá và đào hầm mỏ tìm <b style="color:#d6a8ff">tinh thể ma thuật</b>. Dùng tinh thể dựng Tháp phép và tung Lửa thần. Khi đêm xuống, sói, bộ xương, quỷ khổng lồ và hồn ma bay xuyên tường kéo đến. Cẩn thận đêm Trăng Máu, và đêm thứ 7 có Chúa Quỷ.</p>
+  <p>Thành trì cuối cùng của vương quốc đứng giữa vùng đất bị bóng tối nuốt chửng. Ban ngày, hãy tiến vào màn đêm chưa ai đặt chân để mở bản đồ, đốn gỗ, đập đá và đào hầm mỏ tìm <b style="color:#d6a8ff">tinh thể ma thuật</b>. Chọn Hiệp sĩ, Cung thủ hay Pháp sư, nuôi dân làng qua bốn mùa, rèn công nghệ và phá những hang ổ quỷ ẩn trong sương mù. Mỗi đêm bầy quái kéo đến đông hơn, khôn hơn. Ván chơi được tự lưu mỗi sáng.</p>
   <div class="keys">
     <b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b><span>Di chuyển</span>
     <b><kbd>Space</kbd> / chuột trái</b><span>Đánh quái, khai thác, sửa công trình</span>
@@ -288,6 +297,8 @@ function mHuman(o){const v=new Vox(22,14,18),X=10,Y=7;
   if(o.helm){v.box(X-2,Y-2,14,X+2,Y+2,16,o.helm);v.box(X-2,Y-2,11,X-1,Y+2,14,o.helm);v.box(X-1,Y-1,16,X+1,Y+1,18,P.red)}
   if(o.hair){v.box(X-2,Y-2,15,X+2,Y+2,16,o.hair);v.box(X-2,Y-2,12,X-1,Y+2,15,o.hair)}
   if(o.tool){if(o.swing){v.box(X+1,Y+3,8,X+8,Y+4,9,P.log);v.box(X+6,Y+2,7,X+8,Y+5,10,P.metalD)}}
+  else if(o.bow){v.box(X+1,Y+4,4,X+2,Y+5,15,P.logD);v.box(X+2,Y+4,3,X+3,Y+5,5,P.logD);v.box(X+2,Y+4,14,X+3,Y+5,16,P.logD);v.box(X,Y+4,5,X+1,Y+5,15,C('#e8e2c8'))}
+  else if(o.staff){v.box(X+1,Y+4,0,X+2,Y+5,16,P.logD);v.ball(X+1.5,Y+4.5,16.4,1.5,1.5,1.5,o.orb||C('#c48bff'))}
   else if(o.swing){v.box(X+1,Y+3,8,X+11,Y+4,9,o.blade);v.box(X+1,Y+2,7,X+2,Y+5,10,P.gold)}
   else{v.box(X,Y+4,6,X+1,Y+5,17,o.blade);v.box(X-1,Y+4,9,X+2,Y+5,10,P.gold)}
   if(o.shield)v.box(X-2,Y-5,5,X+2,Y-4,12,(x,y,z)=>(z===8||x===X)?P.gold:o.shield===2?P.blue:P.red);
@@ -309,6 +320,7 @@ function mBrute(K){K=K||{skin:P.ogre,skinD:P.ogreD,cloth:P.cloth,eye:P.eye};cons
   v.ball(11,11.5,13,5,7,6,K.skin);v.ball(13,11.5,21,3.2,3.2,3,K.skin);v.set(15,10,22,K.eye);v.set(15,13,22,K.eye);v.set(16,10,20,P.white);v.set(16,13,20,P.white);
   v.box(9,3,8,12,5,17,K.skin);v.box(9,18,8,12,20,17,K.skin);
   v.box(12,18,7,21,20,9,P.log);v.ball(20,19,8,2.6,2.2,2.2,P.logD);v.set(22,19,8,P.metal);v.set(20,19,11,P.metal);
+  if(K.barrel){v.cyl(5,11.5,3,9,17,(x,y,z)=>z%3===0?P.metalD:P.plank);v.box(5,11,17,6,12,20,P.fire2);v.set(5,11,20,P.fire1)}
   if(K.crown){for(let a=0;a<12;a++){const x=Math.round(13+Math.cos(a/12*TAU)*2.6),y=Math.round(11.5+Math.sin(a/12*TAU)*2.6);v.set(x,y,24,P.gold);if(a%3===0)v.set(x,y,25,P.gold)}v.set(15,11,25,C('#ff3355'));
     v.box(6,5,9,9,18,15,K.cloth);v.box(8,4,14,14,6,16,P.gold);v.box(8,17,14,14,19,16,P.gold)}
   return bake(v)}
@@ -328,6 +340,28 @@ function mMage(){const v=new Vox(18,18,50);const B=(x,y,z)=>{const r=z>>2,o=r%2?
 function mGhost(){const v=new Vox(18,14,20),c1=C('#dfeaff'),c2=C('#a9bde8'),c3=C('#7d8fc4');
   v.ball(9,7,13,4,4,4.5,(x,y,z)=>z>14?c1:c2);v.cone(9,7,4.2,1,3,12,(x,y,z)=>hash(x,y,z)<.3?c3:c2,.6);
   v.box(5,3,9,8,4,12,c2);v.box(5,10,9,8,11,12,c2);v.box(12,5,12,13,7,15,C('#1a1030'));v.set(13,5,14,C('#7af0ff'));v.set(13,8,14,C('#7af0ff'));v.box(12,8,12,13,9,15,C('#1a1030'));return bake(v)}
+function mTavern(){const v=new Vox(32,32,34);v.box(1,3,0,31,29,3,brick);
+  v.box(3,5,3,29,27,16,(x,y,z)=>(x%5===0||z===3||z===15)?P.logD:P.plank);
+  v.box(14,26,3,18,27,11,P.logD);[[6,26],[21,26]].forEach(([x,y])=>v.box(x,y,7,x+4,y+1,11,C('#ffcf6a')));
+  for(let z=16;z<29;z++){const hw=14.5-(z-16)*1.15;if(hw<.5)break;v.box(1,Math.round(16-hw),z,31,Math.round(16+hw),z+1,(x,y,zz)=>zz%2?C('#6b4a2a'):C('#55381f'))}
+  v.cyl(26,29.5,2.2,0,6,(x,y,z)=>z%3===1?P.metalD:P.log);v.cyl(5,29.5,2.2,0,6,(x,y,z)=>z%3===1?P.metalD:P.log);
+  v.box(20,27,12,21,30,13,P.logD);v.box(19,29,8,22,30,12,P.gold);return bake(v)}
+function mForge(){const v=new Vox(32,32,36);v.box(1,1,0,31,31,2,P.stoneD);
+  v.box(3,4,2,22,28,15,brick);for(let z=15;z<24;z++){const hw=12.5-(z-15)*1.4;if(hw<.5)break;v.box(3,Math.round(16-hw),z,22,Math.round(16+hw),z+1,(x,y,zz)=>zz%2?P.stoneD:P.dark)}
+  v.box(16,7,15,20,11,34,brick);v.box(16,7,33,20,11,34,P.dark);
+  v.box(22,8,2,30,24,3,P.plank);v.box(23,8,3,24,9,12,P.log);v.box(29,8,3,30,9,12,P.log);v.box(23,23,3,24,24,12,P.log);v.box(29,23,3,30,24,12,P.log);v.box(22,8,12,31,24,13,P.logD);
+  v.box(25,12,3,28,15,6,P.metalD);v.box(24,12,6,29,15,7,P.metal);
+  v.box(25,18,3,28,21,5,P.fire3);v.box(26,19,5,27,20,6,P.fire1);v.box(9,27,4,15,28,10,P.fire2);return bake(v)}
+function mAcademy(){const v=new Vox(32,32,48);const B=(x,y,z)=>{const r=z>>2,o=r%2?3:0;if(z%4===3||(x+o)%6===0)return C('#4a4458');return hash(x,y,z)<.25?C('#7d7490'):C('#625a75')};
+  v.box(2,2,0,30,30,3,B);v.box(4,4,3,28,28,20,B);
+  [[8,27],[16,27],[23,27]].forEach(([x,y])=>v.box(x,y,8,x+2,y+1,16,C('#c48bff')));v.box(13,27,3,19,28,12,P.logD);
+  v.box(3,3,20,29,29,22,C('#3a2a52'));v.ball(16,16,22,10,10,12,(x,y,z)=>hash(x,y,z)<.12?C('#efd6ff'):z>30?C('#8a52d6'):C('#6a3ab0'));
+  v.box(15,15,33,17,17,44,P.gold);v.ball(16,16,45,2,2,2,C('#efd6ff'));return bake(v)}
+function mLair(){const v=new Vox(30,30,20);const S=(x,y,z)=>{const h=hash(x,y,z);return h<.2?C('#3a3440'):h<.6?C('#2a2530'):C('#4a4252')};
+  v.ball(15,15,0,13,13,15,S,.3);for(let z=0;z<9;z++)for(let y=20;y<30;y++)for(let x=10;x<20;x++)v.c[(z*v.d+y)*v.w+x]=null;
+  v.box(10,20,0,20,24,8,C('#0a0610'));v.set(12,22,5,C('#ff3b2a'));v.set(17,22,5,C('#ff3b2a'));
+  [[6,6],[24,8],[22,23],[5,22]].forEach(([x,y])=>{v.box(x,y,0,x+1,y+1,12,C('#7a3fc0'));v.box(x,y,12,x+1,y+1,14,C('#d6a8ff'))});
+  [[8,27],[24,27],[3,15]].forEach(([x,y])=>{v.box(x,y,0,x+3,y+1,1,P.bone);v.set(x+1,y,1,P.bone)});return bake(v)}
 function buildModels(){
   M.pine0=mPine(1);M.pine1=mPine(2);M.oak=mOak();M.rock=mRock();M.bushB=mBush(1);M.bushE=mBush(0);
   M.wwall=mWWall();M.gate=mGate();M.swall=mSWall();M.tower=mTower();M.fire=mFire();M.farm=mFarm();M.house=mHouse();M.keep=mKeep();
@@ -338,6 +372,11 @@ function buildModels(){
   const gd={leg:P.dark,body:P.red,arm:C('#8f2620'),skin:P.skin,helm:P.metalD,blade:P.metal,shield:2};M.guard=mHuman(gd);M.guardS=mHuman({...gd,swing:1});M.barracks=mBarracks();
   M.skel=mHuman(sk);M.skelS=mHuman({...sk,swing:1});M.wolf=mWolf();M.brute=mBrute();
   M.boss=mBrute({skin:C('#6a3d7a'),skinD:C('#43264f'),cloth:C('#2a1830'),eye:C('#ff3b2a'),crown:1});M.chest=mChest();M.mine=mMine();M.mage=mMage();M.ghost=mGhost();
+  M.tavern=mTavern();M.forge=mForge();M.academy=mAcademy();M.lair=mLair();
+  M.hero_ranger=mHuman({leg:P.cloth,body:C('#3f6b34'),arm:C('#2f5228'),skin:P.skin,hair:C('#2a4a22'),bow:1});
+  M.hero_mage=mHuman({leg:C('#3a2a52'),body:C('#5a3a8a'),arm:C('#4a2d75'),skin:P.skin,hair:C('#2e1f45'),staff:1});
+  M.archer=mHuman({...sk,bow:1});M.shaman=mHuman({leg:C('#2a3a22'),body:C('#3d5a2a'),arm:C('#2e4520'),skin:P.bone,hair:C('#1d2a16'),eye:C('#7dff9a'),staff:1,orb:C('#7dff9a')});
+  M.sapper=mBrute({skin:C('#a8442e'),skinD:C('#7a2e1e'),cloth:C('#3a2a20'),eye:P.eye,barrel:1});
 }
 
 /* ---------- world ---------- */
@@ -353,13 +392,17 @@ const BT={
   barracks:{n:'Doanh trại',sz:2,cost:{w:14,s:10},hp:320},
   mine:{n:'Hầm mỏ',sz:2,cost:{w:20,s:6},hp:260,every:6},
   mage:{n:'Tháp phép',sz:1,cost:{w:10,s:14,c:4},hp:260,range:135,dmg:24,rate:1.7,top:44,splash:28,light:70},
+  tavern:{n:'Tửu quán',sz:2,cost:{w:20,s:8,f:10},hp:220,light:60},
+  forge:{n:'Lò rèn',sz:2,cost:{w:18,s:16},hp:300,light:40},
+  academy:{n:'Học viện',sz:2,cost:{w:16,s:20,c:3},hp:260,light:50},
   keep:{n:'Thành trì',sz:3,hp:1400,range:105,dmg:8,rate:1.25,top:46,light:135},
 };
-const SLOTS=['wwall','swall','gate','tower','fire','farm','house','barracks','mine','mage','demo'];
-const ET={wolf:{hp:38,spd:44,dmg:7,rate:.8,ag:85,bd:6,r:5},skel:{hp:66,spd:26,dmg:11,rate:1.1,ag:60,bd:14,r:4.5},brute:{hp:240,spd:18,dmg:27,rate:1.6,ag:50,bd:48,r:7},ghost:{hp:44,spd:27,dmg:9,rate:1,ag:95,bd:16,r:4.5,fly:1},boss:{hp:1500,spd:16,dmg:42,rate:1.8,ag:75,bd:120,r:7.5,sc:1.5}};
-const XPK={wolf:3,skel:5,brute:14,ghost:6,boss:90},SCALE=t=>ET[t].sc||1;
+const SLOTS=['wwall','swall','gate','tower','fire','farm','house','barracks','mine','mage','tavern','forge','academy','demo'];
+const ET={wolf:{hp:38,spd:44,dmg:7,rate:.8,ag:85,bd:6,r:5},skel:{hp:66,spd:26,dmg:11,rate:1.1,ag:60,bd:14,r:4.5},brute:{hp:240,spd:18,dmg:27,rate:1.6,ag:50,bd:48,r:7},ghost:{hp:44,spd:27,dmg:9,rate:1,ag:95,bd:16,r:4.5,fly:1},boss:{hp:1500,spd:16,dmg:42,rate:1.8,ag:75,bd:120,r:7.5,sc:1.5},
+  archer:{hp:50,spd:24,dmg:9,rate:1.6,ag:90,bd:10,r:4.5,range:78},shaman:{hp:80,spd:21,dmg:6,rate:1.2,ag:60,bd:8,r:4.5},sapper:{hp:46,spd:36,dmg:30,rate:1,ag:70,bd:150,r:5,sc:.75}};
+const XPK={wolf:3,skel:5,brute:14,ghost:6,boss:90,archer:6,shaman:9,sapper:7},SCALE=t=>ET[t].sc||1;
 const NAMES={w:'gỗ',s:'đá',f:'lương thực',c:'tinh thể'};
-const ATK={wolf:'bite',skel:'rattle',brute:'club',ghost:'chill',boss:'club'},SPW={wolf:'howl',skel:'rattleFar',brute:'growl',ghost:'wail',boss:'bossRoar'};
+const ATK={wolf:'bite',skel:'rattle',brute:'club',ghost:'chill',boss:'club',archer:'arrow',shaman:'chill',sapper:'club'},SPW={wolf:'howl',skel:'rattleFar',brute:'growl',ghost:'wail',boss:'bossRoar',archer:'rattleFar',shaman:'wail',sapper:'growl'};
 let ore,seen,tiles,resAt,bAt,res,blds,ens,arrows,parts,floats,dist,keep,seed;
 let flowDirty=true,flowT=0,mmDirty=true;
 /* ground is painted at half resolution (2x2 world pixels per texel), a quarter of the memory; each new world gets a fresh canvas instead of editing one already drawn */
@@ -373,7 +416,7 @@ function addRes(t,tx,ty,R){const i=idx(tx,ty);if(!inMap(tx,ty)||tiles[i]||resAt[
 function genWorld(s){
   seed=s;const R=rng(s);
   tiles=new Uint8Array(MW*MW);ore=new Uint8Array(MW*MW);seen=new Uint8Array(MW*MW);resAt=new Array(MW*MW).fill(null);bAt=new Array(MW*MW).fill(null);dist=new Float64Array(MW*MW);
-  res=[];blds=[];ens=[];arrows=[];parts=[];floats=[];vils=[];guards=[];labels=[];falls=[];
+  res=[];blds=[];ens=[];arrows=[];parts=[];floats=[];vils=[];guards=[];labels=[];falls=[];lairs=[];eshots=[];resGone=[];
   const cx=MC,cy=MC;
   for(let ty=0;ty<MW;ty++)for(let tx=0;tx<MW;tx++){const d=Math.hypot(tx+.5-cx,ty+.5-cy),n=vnoise(tx/8,ty/8,s)*.7+vnoise(tx/3,ty/3,s+1)*.3;if(n>.66&&d>11)tiles[idx(tx,ty)]=1}
   const OREF=[];for(let k=0;k<7;k++){const a=R()*TAU,rd=k===0?14+R()*3:k<3?20+R()*8:28+R()*12,ox=cx+Math.cos(a)*rd,oy=cy+Math.sin(a)*rd,rr=2.6+R()*1.6;OREF.push([ox,oy,rr]);
@@ -387,6 +430,7 @@ function genWorld(s){
   for(let k=0;k<12;k++){const a=R()*TAU,rd=9+R()*7;const tx=Math.floor(cx+Math.cos(a)*rd),ty=Math.floor(cy+Math.sin(a)*rd);addRes('rock',tx,ty,R);addRes('rock',tx+1,ty,R)}
   for(let k=0;k<7;k++){const a=R()*TAU,rd=8+R()*5;addRes('bush',Math.floor(cx+Math.cos(a)*rd),Math.floor(cy+Math.sin(a)*rd),R)}
   for(let k=0;k<14;k++){const a=R()*TAU,rd=8.5+R()*5;addRes(R()<.6?'pine':'oak',Math.floor(cx+Math.cos(a)*rd),Math.floor(cy+Math.sin(a)*rd),R)}
+  for(let k=0;k<3;k++){const q=findLairSpot(R,30,42);if(q)addLair(q[0],q[1],1)}
   paintGround(s);mmDirty=true;flowDirty=true;fogInit();
 }
 function paintGround(s){
@@ -425,7 +469,7 @@ function drawFog(){const F=fogPaths();ctx.fillStyle='rgba(4,6,8,.55)';ctx.fill(F
 const seenAt=(x,y)=>{const tx=x/TS|0,ty=y/TS|0;return tx>=0&&ty>=0&&tx<MW&&ty<MW&&seen[idx(tx,ty)]===1};
 
 /* ---------- buildings ---------- */
-function placeB(t,tx,ty){const sz=BT[t].sz,b={t,tx,ty,sz,x:(tx+sz/2)*TS,y:(ty+sz/2)*TS,hp:BT[t].hp,max:BT[t].hp,cd:0,pt:BT[t].every||0,pi:0,fl:0,sm:0};
+function placeB(t,tx,ty){const sz=BT[t].sz,hp0=Math.round(BT[t].hp*(WALLT[t]&&has('mason')?1.6:1)),b={t,tx,ty,sz,x:(tx+sz/2)*TS,y:(ty+sz/2)*TS,hp:hp0,max:hp0,cd:0,pt:BT[t].every||0,pi:0,fl:0,sm:0};
   for(let y=0;y<sz;y++)for(let x=0;x<sz;x++)bAt[idx(tx+x,ty+y)]=b;blds.push(b);flowDirty=mmDirty=true;if(fogIm)reveal(tx+(sz>>1),ty+(sz>>1),sz+3);return b}
 function removeB(b){for(let y=0;y<b.sz;y++)for(let x=0;x<b.sz;x++)bAt[idx(b.tx+x,b.ty+y)]=null;const i=blds.indexOf(b);if(i>=0)blds.splice(i,1);flowDirty=mmDirty=true}
 function rectDist(b,x,y){const x0=b.tx*TS,y0=b.ty*TS,x1=x0+b.sz*TS,y1=y0+b.sz*TS;const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1);return Math.hypot(dx,dy)}
@@ -471,16 +515,16 @@ let sel=null,aimW=null,touchAim=null;
 const keys={};let actHeld=false,actBtn=false,mouse={x:-1,y:-1,in:false},joy={x:0,y:0},rotBtn=0;
 let best=0;try{best=+localStorage.getItem('lanhdia_best')||0}catch(e){}
 
-function newGame(){
+function newGame(c){
   genWorld((Math.random()*1e9)|0);
   keep=placeB('keep',KT,KT);
   st.w=12;st.s=0;st.f=8;st.c=0;spellCd=0;
   Object.assign(pl,{x:keep.x,y:keep.y+2.3*TS,hp:100,hun:100,alive:true,rt:0,sw:0,cd:0,hurt:0,yaw:1.57});
   day=1;phase='day';phaseT=phaseLen=FIRSTDAY;spawnQ=[];endless=false;kills=0;sel=null;
-  lvl=1;xp=0;pl.max=100;boss=null;NS={k:0,lost:0};QC={};qi=0;startQuest();chest=null;
+  lvl=1;xp=0;cls=CLS[c]?c:'knight';PK={};TECH={};lds=60;ldsBuff=0;evDone=0;PKq=0;closeModal();pl.max=heroMax();pl.hp=pl.max;boss=null;NS={k:0,lost:0};QC={};qi=0;startQuest();chest=null;
   camX=pl.x;camY=pl.y;computeFlow();refreshBar();spawnChest(10,17);
   state='play';$('ov').classList.add('hide');
-  toast('Ngày 1: đốn gỗ, đập đá và dựng phòng tuyến trước khi trời tối','good');
+  toast(CLS[cls].n+' · Ngày 1 mùa xuân: đốn gỗ, đập đá và dựng phòng tuyến trước khi trời tối','good');saveGame();
 }
 
 /* ---------- transforms ---------- */
@@ -504,8 +548,8 @@ function label(x,y,txt,col,key,dur=2.4){const o=labels.find(l=>l.key===key);if(o
 const occT={};function occLabel(b,txt,kind,gap=35){if(occT[kind]!==undefined&&time-occT[kind]<gap)return;occT[kind]=time;label(b.x,b.y,txt,'#f1e3b0',kind+b.tx+'_'+b.ty)}
 
 /* ---------- progression: hero level, quests, treasure chest ---------- */
-const xpNeed=()=>20+(lvl-1)*15,plDmg=()=>15+(lvl-1)*3;
-function addXp(n){xp+=n;while(xp>=xpNeed()){xp-=xpNeed();lvl++;pl.max+=10;pl.hp=pl.max;snd('levelup');label(pl.x,pl.y,'Lên cấp '+lvl+'! Mạnh hơn, máu hồi đầy','#ffe08a','lv',2.6);burst(pl.x,pl.y,10,'#ffd76a',22,45,.9,1.4);updHud(true)}}
+const xpNeed=()=>20+(lvl-1)*15,plDmg=()=>(15+(lvl-1)*3)*CLS[cls].dm*(has('sword')?1.3:1)*(1+.2*(PK.str||0));
+function addXp(n){xp+=n;while(xp>=xpNeed()){xp-=xpNeed();lvl++;syncHeroMax();pl.hp=pl.max;PKq++;snd('levelup');label(pl.x,pl.y,'Lên cấp '+lvl+'! Mạnh hơn, máu hồi đầy','#ffe08a','lv',2.6);burst(pl.x,pl.y,10,'#ffd76a',22,45,.9,1.4);updHud(true)}}
 const ev=k=>{QC[k]=(QC[k]||0)+1};
 const cntB=t=>blds.filter(b=>t.includes(b.t)).length;
 /* g: goal, c(): current value (event counters are measured from the quest's start), rw: reward */
@@ -520,14 +564,19 @@ const QUESTS=[
   {t:'Đào 1 Hầm mỏ trên vùng đá xám',g:1,c:()=>cntB(['mine']),rw:{w:15,c:2}},
   {t:'Có 10 người trong làng',g:10,c:()=>vils.length+guards.length,rw:{f:20}},
   {t:'Xây 1 Doanh trại',g:1,c:()=>cntB(['barracks']),rw:{w:15}},
+  {t:'Xây 1 Lò rèn',g:1,c:()=>cntB(['forge']),rw:{s:12}},
+  {t:'Nghiên cứu 1 công nghệ',g:1,c:()=>Object.keys(TECH).length,rw:{w:15,s:10}},
   {t:'Thu 6 tinh thể',g:6,e:'crys',rw:{s:15}},
   {t:'Xây 1 Tháp phép',g:1,c:()=>cntB(['mage']),rw:{c:3}},
+  {t:'Xây 1 Tửu quán',g:1,c:()=>cntB(['tavern']),rw:{f:15}},
   {t:'Tung Lửa thần 2 lần',g:2,e:'spell',rw:{xp:20}},
   {t:'Đạt cấp 4',g:4,c:()=>lvl,rw:{s:20}},
   {t:'Hạ 1 Quỷ khổng lồ',g:1,e:'brute',rw:{s:25,xp:20}},
   {t:'Hạ 4 hồn ma',g:4,e:'ghost',rw:{c:4}},
   {t:'Có 2 Tháp canh',g:2,c:()=>cntB(['tower']),rw:{s:15}},
+  {t:'Phá 1 hang ổ quỷ',g:1,e:'lair',rw:{c:5,xp:30}},
   {t:'Hạ Chúa Quỷ trong đêm 7',g:1,e:'boss',rw:{w:40,s:40}},
+  {t:'Xây 1 Học viện',g:1,c:()=>cntB(['academy']),rw:{c:4}},
 ];
 function curQuest(){if(qi<QUESTS.length)return QUESTS[qi];const n=qi-QUESTS.length,r=n%3,m=1+Math.floor(n/3);
   return r===0?{t:'Tự tay hạ '+(8+4*m)+' quái vật',g:8+4*m,e:'kill',rw:{s:10+5*m}}:r===1?{t:'Mở 1 rương báu',g:1,e:'chest',rw:{xp:15+5*m}}:{t:'Có '+(12+3*m)+' người trong làng',g:12+3*m,c:()=>vils.length+guards.length,rw:{f:15+5*m}}}
@@ -550,10 +599,14 @@ function chestTick(dt){if(!chest)return;
 
 /* ---------- player action ---------- */
 function act(){
-  if(!pl.alive||pl.cd>0)return;pl.cd=.36;pl.sw=.2;snd('swing',pl.x,pl.y,.7);
+  if(!pl.alive||pl.cd>0)return;
   let best=null,bd=1e9;
+  if(cls==='ranger'){for(const e of ens){const d=Math.hypot(e.x-pl.x,e.y-pl.y);if(d<100&&d<bd&&seenAt(e.x,e.y)){bd=d;best=e}}
+    if(best){pl.cd=.5;pl.sw=.2;pl.yaw=Math.atan2(best.y-pl.y,best.x-pl.x);snd('arrow',pl.x,pl.y,.8);arrows.push({x:pl.x,y:pl.y,z:9,t:best,dmg:plDmg(),sp:260,src:pl});return}bd=1e9}
+  pl.cd=.36;pl.sw=.2;snd('swing',pl.x,pl.y,.7);
   for(const e of ens){const d=Math.hypot(e.x-pl.x,e.y-pl.y)-e.r;if(d<20&&d<bd){bd=d;best=e}}
   if(best){pl.yaw=Math.atan2(best.y-pl.y,best.x-pl.x);hitEnemy(best,plDmg(),pl);return}
+  {let lr=null,ld=1e9;for(const L of lairs){const d=Math.hypot(L.x-pl.x,L.y-pl.y);if(d<24&&d<ld){ld=d;lr=L}}if(lr){pl.yaw=Math.atan2(lr.y-pl.y,lr.x-pl.x);hitLair(lr,plDmg());return}}
   let rb=null;bd=1e9;
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const tx=Math.floor(pl.x/TS)+dx,ty=Math.floor(pl.y/TS)+dy;if(!inMap(tx,ty))continue;const r=resAt[idx(tx,ty)];if(!r)continue;const d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<24&&d<bd&&!(r.t==='bush'&&r.ber<=0)){bd=d;rb=r}}
   if(rb){pl.yaw=Math.atan2(rb.y-pl.y,rb.x-pl.x);gather(rb);return}
@@ -564,25 +617,28 @@ function act(){
 }
 function gather(r){
   r.sh=.18;
-  if(r.t==='bush'){snd('berry',r.x,r.y);r.ber--;gain('f',1,r.x,r.y);burst(r.x,r.y,6,'#d0304a',5,20);if(r.ber<=0)r.rg=40;return}
-  r.hp--;const k=r.t==='rock'?'s':'w';snd(k==='s'?'mine':'chop',r.x,r.y);gain(k,1,r.x,r.y);
+  if(r.t==='bush'){snd('berry',r.x,r.y);r.ber--;gain('f',hy('f'),r.x,r.y);burst(r.x,r.y,6,'#d0304a',5,20);if(r.ber<=0)r.rg=season()===0?20:40;return}
+  r.hp--;const k=r.t==='rock'?'s':'w';snd(k==='s'?'mine':'chop',r.x,r.y);gain(k,hy(k),r.x,r.y);
   burst(r.x,r.y,k==='s'?4:10,k==='s'?'#b2b4b8':'#a9763f',5,28);if(k==='w')burst(r.x,r.y,22,'#2d5a3a',3,30);
   if(r.hp<=0){destroyRes(r,pl);if(k==='w')gain('w',2,r.x,r.y)}
 }
-function castSpell(){if(state!=='play'||!pl.alive)return;if(spellCd>0){snd('error');return}
-  if(st.c<2){snd('error');label(pl.x,pl.y,'Cần 2 tinh thể để tung Lửa thần','#ffb4a8','err',1.8);return}
-  st.c-=2;spellCd=6;ev('spell');snd('spell',pl.x,pl.y);shake=Math.max(shake,.3);const R0=58,dmg=40+lvl*6;
-  for(let i=0;i<36;i++){const a=i/36*TAU;parts.push({x:pl.x,y:pl.y,z:3,vx:Math.cos(a)*110,vy:Math.sin(a)*110,vz:8,life:.5,max:.5,col:'fire',size:2,g:0})}
-  for(const e of ens.slice())if(Math.hypot(e.x-pl.x,e.y-pl.y)<R0+e.r){e.burn=3;hitEnemy(e,dmg,pl)}updHud(true)}
-function hitEnemy(e,d,src){e.hp-=d;snd(e.t==='skel'?'clang':src===pl||src.k==='g'?'hit':'arrowHit',e.x,e.y);e.fl=.12;const a=Math.atan2(e.y-src.y,e.x-src.x);move(e,Math.cos(a)*5,Math.sin(a)*5,true);
+function castSpell(){if(state!=='play'||!pl.alive||paused)return;if(spellCd>0){snd('error');return}
+  const cost=spellCost();if(st.c<cost){snd('error');label(pl.x,pl.y,'Cần '+cost+' tinh thể để tung Lửa thần','#ffb4a8','err',1.8);return}
+  st.c-=cost;spellCd=spellCdMax();ev('spell');snd('spell',pl.x,pl.y);shake=Math.max(shake,.3);
+  const R0=58*(1+.15*(PK.arc||0))*(has('fire2')?1.4:1),dmg=(40+lvl*6)*(cls==='mage'?1.3:1)*(has('fire2')?1.5:1),sp=R0/58*110,fr=has('frost');
+  for(let i=0;i<36;i++){const a=i/36*TAU;parts.push({x:pl.x,y:pl.y,z:3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:8,life:.5,max:.5,col:fr&&i%2?'#bfe8ff':'fire',size:2,g:0})}
+  for(const e of ens.slice())if(Math.hypot(e.x-pl.x,e.y-pl.y)<R0+e.r){e.burn=3;if(fr)e.slow=4;hitEnemy(e,dmg,pl)}
+  if(has('heal')){pl.hp=Math.min(pl.max,pl.hp+30);for(const u of vils.concat(guards))if(!u.hid&&Math.hypot(u.x-pl.x,u.y-pl.y)<R0){u.hp=Math.min(u.max,u.hp+30);burst(u.x,u.y,10,'#ffe9a0',6,20)}burst(pl.x,pl.y,10,'#ffe9a0',10,30)}
+  updHud(true)}
+function hitEnemy(e,d,src){e.hp-=d;if(src===pl&&PK.ls)pl.hp=Math.min(pl.max,pl.hp+d*.08*PK.ls);snd(e.t==='skel'?'clang':src===pl||src.k==='g'?'hit':'arrowHit',e.x,e.y);e.fl=.12;const a=Math.atan2(e.y-src.y,e.x-src.x);move(e,Math.cos(a)*5,Math.sin(a)*5,true);
   burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':'#9c2a2a',5,30);
-  if(e.hp<=0){snd(e.t==='boss'?'bruteDie':e.t+'Die',e.x,e.y);ens.splice(ens.indexOf(e),1);kills++;NS.k++;if(src===pl){addXp(XPK[e.t]);ev('kill')}else addXp(Math.ceil(XPK[e.t]/3));if(e.t==='brute'||e.t==='boss')ev('brute');if(e.t==='ghost')ev('ghost');
-    if(e.t==='boss'){boss=null;ev('boss');gain('s',30,e.x,e.y);gain('w',30,e.x,e.y+4);gain('c',12,e.x,e.y+8);shake=.5;toast('Chúa Quỷ đã gục ngã!','good','boss')}burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':e.t==='brute'?'#6f8c3a':e.t==='boss'?'#8a4fa0':e.t==='ghost'?'#cfe4ff':'#7c7e86',e.t==='boss'?40:16,e.t==='boss'?80:50,.9,1.6);
+  if(e.hp<=0){snd(DIE[e.t]||e.t+'Die',e.x,e.y);ens.splice(ens.indexOf(e),1);kills++;NS.k++;if(src===pl){addXp(XPK[e.t]);ev('kill')}else addXp(Math.ceil(XPK[e.t]/3));if(e.t==='brute'||e.t==='boss')ev('brute');if(e.t==='ghost')ev('ghost');
+    if(e.t==='boss'){boss=null;ev('boss');ldsBuff+=15;gain('s',30,e.x,e.y);gain('w',30,e.x,e.y+4);gain('c',12,e.x,e.y+8);shake=.5;toast('Chúa Quỷ đã gục ngã!','good','boss')}burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':e.t==='brute'?'#6f8c3a':e.t==='boss'?'#8a4fa0':e.t==='ghost'?'#cfe4ff':'#7c7e86',e.t==='boss'?40:16,e.t==='boss'?80:50,.9,1.6);
     if(e.t==='brute'){gain('s',4,e.x,e.y);if(Math.random()<.35)gain('c',1,e.x,e.y+4)}else if(e.t==='wolf')gain('f',2,e.x,e.y);else if(e.t==='ghost')gain('c',1,e.x,e.y)}}
-function hurtPlayer(d){if(!pl.alive)return;pl.hp-=d;snd('hurt');pl.hurt=.25;shake=Math.max(shake,.25);burst(pl.x,pl.y,8,'#c8372d',5,30);
+function hurtPlayer(d){if(!pl.alive)return;pl.hp-=d*(cls==='knight'?.8:1);snd('hurt');pl.hurt=.25;shake=Math.max(shake,.25);burst(pl.x,pl.y,8,'#c8372d',5,30);
   if(pl.hp<=0){snd('die');pl.alive=false;pl.rt=6;st.w=Math.floor(st.w/2);st.s=Math.floor(st.s/2);burst(pl.x,pl.y,6,'#c8372d',20,50,1,1.6);toast('Bạn gục ngã! Mất một nửa gỗ và đá. Hồi sinh tại thành trì…','bad','death')}}
 function hurtB(b,d){b.hp-=d;snd(b.t==='swall'||b.t==='tower'||b.t==='keep'?'bHitStone':'bHitWood',b.x,b.y);if(b.t==='keep'){if(b.hp<b.max*.35)snd('alarm');if(time-(CNT.kh||-99)>25){CNT.kh=time;toast('Thành trì đang bị tấn công!','bad','keephit')}}b.fl=.12;burst(b.x+(Math.random()-.5)*b.sz*12,b.y+(Math.random()-.5)*b.sz*12,8,'#8e9096',3,25);
-  if(b.hp<=0){if(b.t==='keep'){b.hp=0;gameOver();return}snd('bBreak',b.x,b.y);burst(b.x,b.y,8,'#a9763f',20,50,.9,1.8);removeB(b);countToast('lost',BT[b.t].n+' đã bị phá hủy',n=>n+' công trình đã bị phá hủy','bad')}}
+  if(b.hp<=0){if(b.t==='keep'){b.hp=0;gameOver();return}snd('bBreak',b.x,b.y);burst(b.x,b.y,8,'#a9763f',20,50,.9,1.8);removeB(b);ldsBuff-=1.5;countToast('lost',BT[b.t].n+' đã bị phá hủy',n=>n+' công trình đã bị phá hủy','bad')}}
 
 /* ---------- people: villagers & guards ---------- */
 let vils=[],guards=[],labels=[],falls=[];
@@ -602,7 +658,7 @@ function follow(u,spd,dt){if(!u.path.length)return 1;const j=u.path[0];if(!npcPa
   const gx=(j%MW+.5)*TS,gy=(((j/MW)|0)+.5)*TS,dx=gx-u.x,dy=gy-u.y,l=Math.hypot(dx,dy);u.walk+=dt*9;
   if(l<=spd*dt){u.x=gx;u.y=gy;u.path.shift();return u.path.length?0:1}
   u.x+=dx/l*spd*dt;u.y+=dy/l*spd*dt;u.yaw=Math.atan2(dy,dx);return 0}
-function destroyRes(r,by){if(r.t!=='rock'&&by===pl)ev('fell');const k=r.t==='rock'?'s':'w';resAt[idx(r.tx,r.ty)]=null;const i=res.indexOf(r);if(i>=0)res.splice(i,1);flowDirty=mmDirty=true;
+function destroyRes(r,by){if(r.t!=='rock'&&by===pl)ev('fell');resGone.push(idx(r.tx,r.ty));const k=r.t==='rock'?'s':'w';resAt[idx(r.tx,r.ty)]=null;const i=res.indexOf(r);if(i>=0)res.splice(i,1);flowDirty=mmDirty=true;
   if(k==='s'){snd('rockBreak',r.x,r.y);burst(r.x,r.y,8,'#8e9096',18,45,.8,1.6);return}
   snd('treeFall',r.x,r.y);burst(r.x,r.y,4,'#a9763f',8,30);
   const p=w2s(r.x,r.y),q=by?w2s(by.x,by.y):{x:p.x-1};falls.push({m:modelOf(r),x:r.x,y:r.y,yaw:r.yaw,t:0,dir:p.x>=q.x?1:-1,h:r.t==='oak'?22:26})}
@@ -616,28 +672,29 @@ function drawFall(f){const p=w2s(f.x,f.y),c=spr(f.m,f.yaw-camA),z=zoom,k=Math.mi
   ctx.drawImage(c.img,c.sx,c.sy,c.w,c.h,-f.m.S/2*z,-(f.m.S/2+f.m.h)*z,f.m.S*z,(f.m.S+f.m.h)*z);ctx.restore()}
 const nightish=()=>phase==='night'||phaseT<9;
 function release(v){if(v.tgt){v.tgt.claim=Math.max(0,(v.tgt.claim||1)-1);v.tgt=null}}
-function newVil(h){vils.push({k:'v',x:h.x,y:h.y+h.sz*TS/2+5,r:3.5,yaw:1.57,hp:30,max:30,home:h,st:'idle',path:[],tgt:null,job:null,carry:null,wt:0,eat:22+Math.random()*10,hun:0,walk:0,fl:0,sw:0,hid:false,m:Math.floor(Math.random()*3),think:.3})}
-function newGuard(b){guards.push({k:'g',x:b.x,y:b.y+b.sz*TS/2+5,r:4,yaw:1.57,hp:70,max:70,post:b,path:[],atk:0,sw:0,eat:18,hun:0,walk:0,fl:0,think:0})}
+function newVil(h){const pro=pickPro();vils.push({name:vilName(),pro,k:'v',x:h.x,y:h.y+h.sz*TS/2+5,r:3.5,yaw:1.57,hp:30,max:30,home:h,st:'idle',path:[],tgt:null,job:null,carry:null,wt:0,eat:22+Math.random()*10,hun:0,walk:0,fl:0,sw:0,hid:false,m:Math.floor(Math.random()*3),think:.3});return vils[vils.length-1]}
+function newGuard(b,o={}){const mx=Math.round((o.elite?160:70)*(has('armor')?1.4:1)*(1+.2*(PK.lead||0)));guards.push({k:'g',x:b.x,y:b.y+b.sz*TS/2+5,r:4,yaw:1.57,hp:mx,max:mx,elite:o.elite?1:0,name:o.name||'',post:b,path:[],atk:0,sw:0,eat:18,hun:0,walk:0,fl:0,think:0});return guards[guards.length-1]}
 function foodAlarm(){if(time-(CNT.fa||-99)>25){CNT.fa=time;toast('Kho lương thực đã cạn! Dân làng và lính đang đói','bad','food')}}
 function dropUnit(u){const L=u.k==='v'?vils:guards,i=L.indexOf(u);if(i>=0)L.splice(i,1);if(u.k==='v')release(u)}
 function leave(u,one,many){dropUnit(u);countToast('leave'+u.k,one,many,'bad')}
 function hurtUnit(u,d){u.hp-=d;u.fl=.12;snd('hurt',u.x,u.y,.55);burst(u.x,u.y,8,'#c8372d',4,25);
   if(u.hp<=0){dropUnit(u);NS.lost++;snd('die',u.x,u.y,.45);burst(u.x,u.y,6,'#c8372d',14,40,.9,1.4);
-    if(u.k==='g')countToast('lossg','Một người lính đã hy sinh',n=>n+' người lính đã hy sinh','bad');else countToast('lossv','Một dân làng đã thiệt mạng',n=>n+' dân làng đã thiệt mạng','bad')}}
+    ldsBuff-=u.k==='v'?6:3;
+    if(u.k==='g')countToast('lossg',(u.name||'Một người lính')+' đã hy sinh',n=>n+' người lính đã hy sinh','bad');else countToast('lossv',(PRO[u.pro]||'Dân làng')+' '+(u.name||'')+' đã thiệt mạng',n=>n+' dân làng đã thiệt mạng','bad')}}
 function eatTick(u,dt,period){if((u.eat-=dt)>0)return true;
   if(st.f>0){st.f--;u.eat=period;u.hun=0;return true}
   u.eat=period/2;u.hun++;foodAlarm();
   if(u.hun>=4){if(u.k==='v')leave(u,'Một dân làng bỏ đi vì đói',n=>n+' dân làng bỏ đi vì đói');else leave(u,'Một người lính đào ngũ vì đói',n=>n+' người lính đào ngũ vì đói');return false}
   return true}
 const depot=b=>b.t==='keep'||b.t==='house';
-function deliver(v){if(v.carry&&v.carry.n>0){st[v.carry.k]+=v.carry.n;if(Math.hypot(v.x-camX,v.y-camY)<260)floatTxt(v.x,v.y,18,'+'+v.carry.n+' '+NAMES[v.carry.k],RCOL[v.carry.k])}v.carry=null}
+function deliver(v){if(v.carry&&v.carry.n>0){const k=v.carry.k,n=Math.max(1,roundP(v.carry.n*moodK()*(v.pro===k?1.4:1)*gmul(k)));st[k]+=n;if(Math.hypot(v.x-camX,v.y-camY)<260)floatTxt(v.x,v.y,18,'+'+n+' '+NAMES[k],RCOL[k])}v.carry=null}
 function pickJob(v){const pop=vils.length+guards.length,ws=st.w<=st.s*1.4?['w','s','f']:['s','w','f'],order=st.f<4+pop||(st.f<10+pop*2&&vils.indexOf(v)%2===0)?['f',...ws.slice(0,2)]:ws;
-  for(const k of order){const r=bfs(v.x,v.y,adjRes(k));if(r){v.job=k;v.tgt=r.g;r.g.claim=(r.g.claim||0)+1;v.path=r.path;v.st='go';return}}
+  for(const k of (v.pro&&order[0]!=='f'?[v.pro,...order.filter(x=>x!==v.pro)]:order)){const r=bfs(v.x,v.y,adjRes(k));if(r){v.job=k;v.tgt=r.g;r.g.claim=(r.g.claim||0)+1;v.path=r.path;v.st='go';return}}
   v.think=4}
 function updVil(v,dt){
   v.fl-=dt;v.sw=Math.max(0,v.sw-dt);
   if(!blds.includes(v.home)){const h=blds.find(b=>b.t==='house'&&vils.filter(o=>o.home===b).length<2);if(h)v.home=h;else{leave(v,'Một dân làng mất nhà nên đã rời đi',n=>n+' dân làng mất nhà nên đã rời đi');return}}
-  if(!eatTick(v,dt,24))return;
+  if(!eatTick(v,dt,24*foodMul()))return;
   const spd=v.hun>0?20:32;
   if(nightish()&&v.st!=='home'&&v.st!=='hidden'){release(v);v.st='home';pathTo(v,adjB(b=>b===v.home))}
   switch(v.st){
@@ -648,7 +705,7 @@ function updVil(v,dt){
     case'work':{v.wt-=dt;const r=v.tgt,ph=Math.floor(v.wt/.55);
       if(!res.includes(r)){release(v);v.st='idle';break}
       if(ph!==v.ph){v.ph=ph;v.sw=.2;r.sh=.12;snd(v.job==='s'?'mine':v.job==='f'?'berry':'chop',r.x,r.y,.4);burst(r.x,r.y,v.job==='s'?4:9,v.job==='s'?'#b2b4b8':v.job==='f'?'#d0304a':'#a9763f',3,22)}
-      if(v.wt<=0){release(v);let got;if(v.job==='f'){got=Math.min(2,r.ber);r.ber-=got;if(r.ber<=0)r.rg=40}else{got=Math.min(2,r.hp);r.hp-=got;if(r.hp<=0){destroyRes(r,v);if(v.job==='w')got+=2}}
+      if(v.wt<=0){release(v);let got;if(v.job==='f'){got=Math.min(2,r.ber);r.ber-=got;if(r.ber<=0)r.rg=season()===0?20:40}else{got=Math.min(2,r.hp);r.hp-=got;if(r.hp<=0){destroyRes(r,v);if(v.job==='w')got+=2}}
         v.carry={k:v.job,n:got};v.st='ret';pathTo(v,adjB(depot))}break}
     case'ret':{const r=follow(v,spd,dt);if(r<0)pathTo(v,adjB(depot));else if(r){deliver(v);v.st='idle';v.think=.4}break}
   }
@@ -656,11 +713,11 @@ function updVil(v,dt){
 function updGuard(g,dt){
   g.fl-=dt;g.atk-=dt;g.sw=Math.max(0,g.sw-dt);
   if(!blds.includes(g.post))g.post=blds.find(b=>b.t==='barracks')||keep;
-  if(!eatTick(g,dt,18))return;
+  if(!eatTick(g,dt,18*foodMul()))return;
   const spd=g.hun>0?28:44,P=g.post;let e=null,bd=1e9;
   for(const o of ens){const d=Math.hypot(o.x-g.x,o.y-g.y),near=Math.min(d,Math.hypot(o.x-P.x,o.y-P.y),Math.hypot(o.x-keep.x,o.y-keep.y));if(near<200&&d<bd){bd=d;e=o}}
   if(e){
-    if(bd<e.r+g.r+7){g.yaw=Math.atan2(e.y-g.y,e.x-g.x);if(g.atk<=0){g.atk=.8;g.sw=.2;hitEnemy(e,10,g)}return}
+    if(bd<e.r+g.r+7){g.yaw=Math.atan2(e.y-g.y,e.x-g.x);if(g.atk<=0){g.atk=.8;g.sw=.2;hitEnemy(e,gDmg(g),g)}return}
     if(bd<26){const dx=e.x-g.x,dy=e.y-g.y,l=Math.hypot(dx,dy)||1;move(g,dx/l*spd*dt,dy/l*spd*dt,false);g.yaw=Math.atan2(dy,dx);g.walk+=dt*9;g.path=[];return}
     if((g.think-=dt)<=0||!g.path.length){g.think=.7;const ex=Math.floor(e.x/TS),ey=Math.floor(e.y/TS);const r=bfs(g.x,g.y,i=>Math.abs(i%MW-ex)+Math.abs(((i/MW)|0)-ey)<=1?1:null,3500);g.path=r?r.path:[]}
     if(g.path.length)follow(g,spd,dt);return}
@@ -669,36 +726,40 @@ function updGuard(g,dt){
 }
 
 /* ---------- enemies ---------- */
+function mkEnemy(type,x,y,yaw){const T=ET[type],sc=(1+.2*(day-1))*(blood?1.15:1),e={t:type,x,y,r:T.r,hp:T.hp*sc,max:T.hp*sc,spd:T.spd,dmg:T.dmg*(1+.09*(day-1))*(blood?1.15:1),fly:T.fly,sum:6,rate:T.rate,ag:T.ag,bd:T.bd,range:T.range,atk:Math.random(),fl:0,yaw,lunge:0,walk:Math.random()*9};ens.push(e);return e}
 function spawn(q){
-  const a=q.dir+(Math.random()-.5)*.6,rd=29+Math.random()*5,ctx_=MC+Math.cos(a)*rd,cty=MC+Math.sin(a)*rd;
-  for(let r=0;r<6;r++)for(let k=0;k<12;k++){const tx=Math.floor(ctx_+(Math.random()-.5)*2*r),ty=Math.floor(cty+(Math.random()-.5)*2*r);if(!inMap(tx,ty))continue;const i=idx(tx,ty);
+  let a=q.dir+(Math.random()-.5)*.6,cx_,cy_;const Lr=q.type!=='boss'&&lairs.length&&Math.random()<.6?lairs[Math.floor(Math.random()*lairs.length)]:null;
+  if(Lr){cx_=Lr.tx+.5;cy_=Lr.ty+.5;a=Math.atan2(cy_-MC,cx_-MC)}else{const rd=29+Math.random()*5;cx_=MC+Math.cos(a)*rd;cy_=MC+Math.sin(a)*rd}
+  for(let r=1;r<7;r++)for(let k=0;k<12;k++){const tx=Math.floor(cx_+(Math.random()-.5)*2*r),ty=Math.floor(cy_+(Math.random()-.5)*2*r);if(!inMap(tx,ty))continue;const i=idx(tx,ty);
     if(tiles[i]||resAt[i]||bAt[i]||!isFinite(dist[i]))continue;
-    const T=ET[q.type],sc=(1+.2*(day-1))*(blood?1.15:1);if(q.type==='boss')toast('Chúa Quỷ đã xuất hiện! Hạ nó để nhận chiến lợi phẩm lớn','bad','boss');ens.push({t:q.type,x:(tx+.5)*TS,y:(ty+.5)*TS,r:T.r,hp:T.hp*sc,max:T.hp*sc,spd:T.spd,dmg:T.dmg*(1+.09*(day-1))*(blood?1.15:1),fly:T.fly,sum:6,rate:T.rate,ag:T.ag,bd:T.bd,atk:Math.random(),fl:0,yaw:a+Math.PI,lunge:0,walk:Math.random()*9});sndDir(SPW[q.type],(tx+.5)*TS,(ty+.5)*TS,q.type==='boss'?1:.55);if(q.type==='boss')boss=ens[ens.length-1];return}
+    if(q.type==='boss')toast('Chúa Quỷ đã xuất hiện! Hạ nó để nhận chiến lợi phẩm lớn','bad','boss');const e=mkEnemy(q.type,(tx+.5)*TS,(ty+.5)*TS,a+Math.PI);sndDir(SPW[q.type],e.x,e.y,q.type==='boss'?1:.55);if(q.type==='boss')boss=e;return}
 }
 function updEnemies(dt){
   for(const e of ens.slice()){
     e.atk-=dt;e.fl-=dt;e.lunge=Math.max(0,e.lunge-dt);
     if(e.burn>0){e.burn-=dt;e.hp-=8*dt;if(Math.random()<dt*12)parts.push({x:e.x,y:e.y,z:6,vx:0,vy:0,vz:16,life:.5,max:.5,col:'fire',size:1.3,g:0});if(e.hp<=0){e.burn=0;e.hp=1;hitEnemy(e,1,pl);continue}}
+    if(e.slow>0)e.slow-=dt;const es=e.spd*(e.slow>0?.5:1);if(e.t==='shaman')shamanTick(e,dt);
     let u=pl.alive?pl:null,pd=u?Math.hypot(pl.x-e.x,pl.y-e.y):1e9;
     for(const o of guards){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<pd){pd=d;u=o}}
     for(const o of vils){if(o.hid)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<pd){pd=d;u=o}}
+    if(e.t==='archer'&&archerTick(e,u,pd))continue;
     let gx,gy,tgtB=null;
     if(u&&pd<e.ag){
-      if(pd<e.r+u.r+4){e.yaw=Math.atan2(u.y-e.y,u.x-e.x);if(e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);if(u===pl)hurtPlayer(e.dmg);else hurtUnit(u,e.dmg)}continue}
+      if(pd<e.r+u.r+4){if(e.t==='sapper'){boom(e);continue}e.yaw=Math.atan2(u.y-e.y,u.x-e.x);if(e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);if(u===pl)hurtPlayer(e.dmg);else hurtUnit(u,e.dmg)}continue}
       gx=u.x;gy=u.y;
     }else{
       const tx=Math.floor(e.x/TS),ty=Math.floor(e.y/TS);let bi=-1,bv=Infinity;
       for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=tx+dx,ny=ty+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(dist[j]<bv){bv=dist[j];bi=j}}
       if(bi<0){gx=keep.x;gy=keep.y}else{const b=bAt[bi];if(b&&b.t!=='farm'){if(rectDist(b,e.x,e.y)<e.r+6)tgtB=b}gx=(bi%MW+.5)*TS;gy=(((bi/MW)|0)+.5)*TS}
     }
-    if(e.t==='boss'&&(e.sum-=dt)<=0){e.sum=10;for(let i=0;i<2;i++){const a=Math.random()*TAU,T=ET.skel,sc=1+.2*(day-1);ens.push({t:'skel',x:e.x+Math.cos(a)*14,y:e.y+Math.sin(a)*14,r:T.r,hp:T.hp*sc,max:T.hp*sc,spd:T.spd,dmg:T.dmg*(1+.09*(day-1)),rate:T.rate,ag:T.ag,bd:T.bd,atk:1,fl:0,yaw:a,lunge:0,walk:0})}burst(e.x,e.y,10,'#8a4fa0',20,60,.8,1.5);snd('rattleFar',e.x,e.y)}
+    if(e.t==='boss'&&(e.sum-=dt)<=0){e.sum=10;for(let i=0;i<2;i++){const a=Math.random()*TAU;mkEnemy('skel',e.x+Math.cos(a)*14,e.y+Math.sin(a)*14,a)}burst(e.x,e.y,10,'#8a4fa0',20,60,.8,1.5);snd('rattleFar',e.x,e.y)}
     if(e.fly){tgtB=null;if(!u||pd>=e.ag){if(rectDist(keep,e.x,e.y)<e.r+5)tgtB=keep;else{gx=keep.x;gy=keep.y}}
       if(tgtB){e.yaw=Math.atan2(tgtB.y-e.y,tgtB.x-e.x);if(e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);hurtB(tgtB,e.bd)}continue}
-      const dx=gx-e.x,dy=gy-e.y,l=Math.hypot(dx,dy)||1;e.yaw=Math.atan2(dy,dx);e.x=clamp(e.x+dx/l*e.spd*dt,8,WS-8);e.y=clamp(e.y+dy/l*e.spd*dt,8,WS-8);e.walk+=dt*3;continue}
-    if(tgtB){e.yaw=Math.atan2(tgtB.y-e.y,tgtB.x-e.x);if(e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);hurtB(tgtB,e.bd)}continue}
+      const dx=gx-e.x,dy=gy-e.y,l=Math.hypot(dx,dy)||1;e.yaw=Math.atan2(dy,dx);e.x=clamp(e.x+dx/l*es*dt,8,WS-8);e.y=clamp(e.y+dy/l*es*dt,8,WS-8);e.walk+=dt*3;continue}
+    if(tgtB){if(e.t==='sapper'){boom(e);continue}e.yaw=Math.atan2(tgtB.y-e.y,tgtB.x-e.x);if(e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);hurtB(tgtB,e.bd)}continue}
     const dx=gx-e.x,dy=gy-e.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ox=e.x,oy=e.y;
-    e.yaw=Math.atan2(uy,ux);move(e,ux*e.spd*dt,uy*e.spd*dt,true);e.walk+=dt*e.spd*.3;if(e.t==='brute'&&(e.stp=(e.stp||0)-dt)<=0){e.stp=.55;snd('stomp',e.x,e.y,.7)}
-    if(Math.hypot(e.x-ox,e.y-oy)<e.spd*dt*.3){const tx=Math.floor((e.x+ux*(e.r+5))/TS),ty=Math.floor((e.y+uy*(e.r+5))/TS);if(inMap(tx,ty)){const b=bAt[idx(tx,ty)];if(b&&b.t!=='farm'&&e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);hurtB(b,e.bd)}}}
+    e.yaw=Math.atan2(uy,ux);move(e,ux*es*dt,uy*es*dt,true);e.walk+=dt*e.spd*.3;if(e.t==='brute'&&(e.stp=(e.stp||0)-dt)<=0){e.stp=.55;snd('stomp',e.x,e.y,.7)}
+    if(Math.hypot(e.x-ox,e.y-oy)<es*dt*.3){const tx=Math.floor((e.x+ux*(e.r+5))/TS),ty=Math.floor((e.y+uy*(e.r+5))/TS);if(inMap(tx,ty)){const b=bAt[idx(tx,ty)];if(b&&b.t!=='farm'&&e.t==='sapper'){boom(e);continue}if(b&&b.t!=='farm'&&e.atk<=0){e.atk=e.rate;e.lunge=.2;snd(ATK[e.t],e.x,e.y);hurtB(b,e.bd)}}}
   }
   for(let i=0;i<ens.length;i++)for(let j=i+1;j<ens.length;j++){const a=ens[i],b=ens[j];if(a.fly||b.fly)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;if(d<m&&d>0.01){const p=(m-d)/2,ux=dx/d,uy=dy/d;move(a,-ux*p,-uy*p,true);move(b,ux*p,uy*p,true)}}
 }
@@ -706,20 +767,22 @@ function updEnemies(dt){
 /* ---------- day & night ---------- */
 function startNight(){
   phase='night';phaseT=phaseLen=NIGHTLEN;spawnQ=[];
-  const k=day;blood=k%5===0;const bm=blood?1.6:1,n={wolf:Math.round((3+k*1.5)*bm),skel:Math.round(Math.max(2,(k-1)*2.5)*bm),brute:Math.round((k>=3?(k-2)*1.4:0)*bm),ghost:Math.round((k>=3?k-1:0)*bm)},dirs=[Math.random()*TAU];if(k>=2)dirs.push(dirs[0]+Math.PI*(.6+Math.random()*.8));if(k>=4)dirs.push(Math.random()*TAU);
+  const k=day;blood=k%5===0;const bm=blood?1.6:1,n={wolf:Math.round((3+k*1.5)*bm),skel:Math.round(Math.max(2,(k-1)*2.5)*bm),brute:Math.round((k>=3?(k-2)*1.4:0)*bm),ghost:Math.round((k>=3?k-1:0)*bm),archer:Math.round((k>=4?(k-3)*1.2:0)*bm),sapper:Math.round((k>=5?(k-4)*.9:0)*bm),shaman:Math.round((k>=6?(k-4)/2:0)*bm)},dirs=[Math.random()*TAU];if(k>=2)dirs.push(dirs[0]+Math.PI*(.6+Math.random()*.8));if(k>=4)dirs.push(Math.random()*TAU);
+  for(const t in n)n[t]=Math.round(n[t]*(1+.12*lairs.length));
   let c=0;for(const t in n)for(let i=0;i<n[t];i++)spawnQ.push({t:2+Math.random()*NIGHTLEN*.5,type:t,dir:dirs[c++%dirs.length]});
   if(k%7===0)spawnQ.push({t:NIGHTLEN*.3,type:'boss',dir:dirs[0]});
   spawnQ.sort((a,b)=>a.t-b.t);NS={k:0,lost:0};
-  snd('horn');if(blood){toast('Trăng Máu mọc! Quái vật đông và hung hãn gấp bội đêm nay','bad','phase');setTimeout(()=>snd('bossRoar',null,null,.6),900)}else toast('Đêm '+day+' buông xuống. Quái vật đang kéo đến!'+(day===3?' Coi chừng hồn ma bay xuyên tường':''),'bad','phase');
+  snd('horn');if(blood){toast('Trăng Máu mọc! Quái vật đông và hung hãn gấp bội đêm nay','bad','phase');setTimeout(()=>snd('bossRoar',null,null,.6),900)}else toast('Đêm '+day+' buông xuống. Quái vật đang kéo đến!'+(NEWFOE[day]||''),'bad','phase');
 }
 function startDay(){
-  for(const e of ens)if(seenAt(e.x,e.y))burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':'#555',12,40,.9,1.4);ens=[];boss=null;
+  for(const e of ens)if(seenAt(e.x,e.y))burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':'#555',12,40,.9,1.4);ens=[];boss=null;eshots=[];
   const survived=day;day++;phase='day';phaseT=phaseLen=DAYLEN;
   if(survived>best){best=survived;try{localStorage.setItem('lanhdia_best',best)}catch(e){}}
-  if(survived>=7&&!endless){win();return}
-  const bonus=4+survived*2;st.w+=bonus;st.s+=bonus;const cb=blood?5:0;st.c+=cb;blood=false;
+  if(survived===7)setTimeout(()=>toast('Bảy đêm đã qua! Dạ Thành vẫn đứng, nhưng bóng tối còn dày hơn…','good','win7'),2600);
+  const bonus=4+survived*2;st.w+=bonus;st.s+=bonus;const cb=blood?5:0;st.c+=cb;if(cls==='mage')st.c++;blood=false;
   snd('bell');toast('Bình minh! Qua đêm '+survived+' · hạ '+NS.k+' quái'+(NS.lost?' · mất '+NS.lost+' người':'')+' · thưởng +'+bonus+' gỗ, +'+bonus+' đá'+(cb?', +'+cb+' tinh thể':''),'good','phase');
   if(!chest)spawnChest(12,38);
+  dawnTick();
 }
 function darkness(){
   const el=phaseLen-phaseT;
@@ -730,8 +793,8 @@ function darkness(){
 
 /* ---------- overlays ---------- */
 function card(html){$('card').innerHTML=html;$('ov').classList.remove('hide')}
-function gameOver(){state='over';snd('defeat');if(day-1>best){best=day-1;try{localStorage.setItem('lanhdia_best',best)}catch(e){}}
-  card(`<h2>Dạ Thành đã thất thủ</h2><p>Thành trì trụ được ${day-1} đêm. Bạn hạ ${kills} quái vật. Kỷ lục của bạn: ${best} đêm.</p><div class="btns"><button class="big" id="again">Chơi lại</button></div>`);$('again').onclick=newGame}
+function gameOver(){state='over';closeModal();try{localStorage.removeItem(SK)}catch(e){}snd('defeat');if(day-1>best){best=day-1;try{localStorage.setItem('lanhdia_best',best)}catch(e){}}
+  card(`<h2>Dạ Thành đã thất thủ</h2><p>Thành trì trụ được ${day-1} đêm. Bạn hạ ${kills} quái vật. Kỷ lục của bạn: ${best} đêm.</p><div class="btns"><button class="big" id="again">Chơi lại</button></div>`);$('again').onclick=chooseClass}
 function win(){state='win';snd('victory');
   card(`<h2>Dạ Thành đứng vững!</h2><p>Thành trì đã trụ qua 7 đêm dài. Bạn hạ ${kills} quái vật và dựng ${blds.length-1} công trình. Bạn có thể tiếp tục phòng thủ trong những đêm ngày càng khắc nghiệt.</p><div class="btns"><button class="big" id="cont">Tiếp tục vô tận</button><button class="big alt" id="again">Ván mới</button></div>`);
   $('cont').onclick=()=>{endless=true;state='play';$('ov').classList.add('hide');toast('Chế độ vô tận: quái vật mạnh dần mỗi đêm','good')};$('again').onclick=newGame}
@@ -748,7 +811,8 @@ function update(dt){
   camA+=(camT-camA)*Math.min(1,dt*10);cs=Math.cos(camA);sn=Math.sin(camA);
   zoom=baseZoom*zoomMul*(state==='title'?.85:1);
   us('cam');updParts(dt);us('hạt');
-  if(state!=='play')return;
+  if(state!=='play'||paused)return;
+  depthTick(dt);if(paused)return;us('sâu');
 
   if(flowDirty&&(flowT-=dt)<=0){computeFlow();flowT=.3}us('dòng');
   // phase
@@ -766,24 +830,24 @@ function update(dt){
     let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
     let autoAct=false;if(AU.on&&Math.hypot(mx,my)<=.15){us('ng');const d=autoTick(dt);us('tựđộng');if(d){mx=d.x*cs+d.y*sn;my=-d.x*sn+d.y*cs}autoAct=AU.act}
     const l=Math.hypot(mx,my);pl.moving=l>.15;
-    if(pl.moving){if(l>1){mx/=l;my/=l}const vx=mx*cs-my*sn,vy=mx*sn+my*cs,sp=60*(pl.hun>0?1:.7);move(pl,vx*sp*dt,vy*sp*dt,false);if(pl.sw<=0)pl.yaw=Math.atan2(vy,vx);pl.walk+=dt*10;if((pl.stp=(pl.stp||0)-dt)<=0){pl.stp=.3;snd('step',pl.x,pl.y,.6)}}
+    if(pl.moving){if(l>1){mx/=l;my/=l}const vx=mx*cs-my*sn,vy=mx*sn+my*cs,sp=60*(pl.hun>0?1:.7)*(1+.12*(PK.spd||0))*(cls==='ranger'?1.1:1);move(pl,vx*sp*dt,vy*sp*dt,false);if(pl.sw<=0)pl.yaw=Math.atan2(vy,vx);pl.walk+=dt*10;if((pl.stp=(pl.stp||0)-dt)<=0){pl.stp=.3;snd('step',pl.x,pl.y,.6)}}
     if(actHeld||actBtn||keys.Space||autoAct)act();
     pl.hun-=dt*.62;
     if(pl.hun<=70&&st.f>0){snd('eat',pl.x,pl.y,.8);st.f--;pl.hun=Math.min(100,pl.hun+14)}
     if(pl.hun<=0){pl.hun=0;snd('starve');pl.hp-=2*dt;if(pl.hp<=0)hurtPlayer(1)}
-    else if(pl.hun>40)pl.hp=Math.min(pl.max,pl.hp+.7*dt);
+    else if(pl.hun>40)pl.hp=Math.min(pl.max,pl.hp+.7*dt*(1+(PK.reg||0)));
   }
   us('ng');
   // buildings
   for(const b of blds){
     b.fl-=dt;const d=BT[b.t];
-    if(d.dmg){b.cd-=dt;if(b.cd<=0){let t=null,bd=d.range;for(const e of ens){const q=Math.hypot(e.x-b.x,e.y-b.y);if(q<bd){bd=q;t=e}}
-      if(t){b.cd=d.rate;if(d.splash){snd('zap',b.x,b.y,.7);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg,sp:170,src:b,mg:d.splash})}else{snd('arrow',b.x,b.y,.6);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg,sp:230,src:b})}}}}
+    if(d.dmg){b.cd-=dt;if(b.cd<=0){let t=null,bd=d.range*(b.t==='mage'&&has('arcane')?1.4:1);for(const e of ens){const q=Math.hypot(e.x-b.x,e.y-b.y);if(q<bd){bd=q;t=e}}
+      if(t){b.cd=d.rate;if(d.splash){snd('zap',b.x,b.y,.7);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg*(has('arcane')?1.4:1),sp:170,src:b,mg:d.splash})}else{snd('arrow',b.x,b.y,.6);arrows.push({x:b.x,y:b.y,z:d.top,t,dmg:d.dmg,sp:230,src:b,fire:b.t==='tower'&&has('fireArrow')})}}}}
     if(b.t==='fire'){if(pl.alive&&Math.hypot(pl.x-b.x,pl.y-b.y)<42)pl.hp=Math.min(pl.max,pl.hp+4*dt);
       if(Math.abs(b.x-camX)<260&&Math.abs(b.y-camY)<260&&Math.random()<dt*12)parts.push({x:b.x+(Math.random()-.5)*5,y:b.y+(Math.random()-.5)*5,z:4,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,vz:14+Math.random()*12,life:.7,max:.7,col:'fire',size:1.3,g:0})}
-    if(d.every){b.pt-=dt;if(b.pt<=0){b.pt=d.every;if(b.t==='farm')gain('f',1,b.x,b.y);else if(b.t==='mine'){gain('s',2,b.x,b.y);if(Math.random()<.3)setTimeout(()=>gain('c',1,b.x,b.y+4),300)}else{b.pi++;gain(b.pi%2?'w':'s',1,b.x,b.y)}}}
+    if(d.every){b.pt-=dt;if(b.pt<=0){b.pt=prodPeriod(b);produce(b)}}
     if(b.t==='mine'&&Math.abs(b.x-camX)<260&&Math.abs(b.y-camY)<260&&Math.random()<dt*1.5)parts.push({x:b.x+(Math.random()-.5)*14,y:b.y+8,z:2,vx:0,vy:0,vz:6,life:1,max:1,col:'#b98cff',size:1,g:0})
-    if(b.t==='house'){const n=vils.filter(v=>v.home===b).length;if(n<2&&st.f>=5&&!nightish()){b.rt=(b.rt??4)-dt;if(b.rt<=0){b.rt=14;st.f-=5;newVil(b);snd('arrive',b.x,b.y,.7);occLabel(b,'+1 dân làng','va',40)}}}
+    if(b.t==='house'){const n=vils.filter(v=>v.home===b).length;if(n<2&&st.f>=5&&!nightish()){b.rt=(b.rt??4)-dt;if(b.rt<=0){b.rt=lds>=75?9:14;st.f-=5;const nv=newVil(b);snd('arrive',b.x,b.y,.7);occLabel(b,'+1 dân: '+PRO[nv.pro]+' '+nv.name,'va',40)}}}
     if(b.t==='barracks'){const n=guards.filter(g=>g.post===b).length;if(n<3&&st.f>=10){b.rt=(b.rt??6)-dt;if(b.rt<=0){b.rt=9;st.f-=10;newGuard(b);snd('recruit',b.x,b.y,.8);occLabel(b,'+1 lính','gr',40)}}}
     if(b.t==='house'&&Math.abs(b.x-camX)<260&&Math.abs(b.y-camY)<260&&Math.random()<dt*2){parts.push({x:b.x+(24-16),y:b.y+(10-16),z:38,vx:3,vy:-1,vz:7,life:2.2,max:2.2,col:'smoke',size:2,g:0})}
   }
@@ -791,7 +855,7 @@ function update(dt){
   // arrows
   for(const a of arrows.slice()){const t=a.t;const dx=t.x-a.x,dy=t.y-a.y,dz=8-a.z,l=Math.hypot(dx,dy,dz);
     if(!ens.includes(t)){arrows.splice(arrows.indexOf(a),1);continue}
-    if(l<a.sp*dt+3){if(a.mg){const tx_=t.x,ty_=t.y;for(const e of ens.slice())if(Math.hypot(e.x-tx_,e.y-ty_)<a.mg)hitEnemy(e,e===t?a.dmg:a.dmg*.6,a.src);burst(tx_,ty_,6,'#c48bff',14,45,.5,1.3)}else hitEnemy(t,a.dmg,a.src);arrows.splice(arrows.indexOf(a),1);continue}
+    if(l<a.sp*dt+3){if(a.mg){const tx_=t.x,ty_=t.y;for(const e of ens.slice())if(Math.hypot(e.x-tx_,e.y-ty_)<a.mg)hitEnemy(e,e===t?a.dmg:a.dmg*.6,a.src);burst(tx_,ty_,6,'#c48bff',14,45,.5,1.3)}else{hitEnemy(t,a.dmg,a.src);if(a.fire&&t.hp>0)t.burn=Math.max(t.burn||0,2)}arrows.splice(arrows.indexOf(a),1);continue}
     a.x+=dx/l*a.sp*dt;a.y+=dy/l*a.sp*dt;a.z+=dz/l*a.sp*dt;a.vx=dx/l;a.vy=dy/l}
   // resources
   for(const r of res){r.sh=Math.max(0,r.sh-dt);if(r.t==='bush'&&r.ber<=0){r.rg-=dt;if(r.rg<=0)r.ber=4}}
@@ -862,21 +926,24 @@ function render(){
   for(const bl of blds)if(vis(bl))L.push([bl.t==='farm'?-1e9:sy_(bl.x,bl.y),()=>drawM(M[bl.t],bl.x,bl.y,0,0,bl.fl)]);
   for(const e of ens)if(vis(e))L.push([sy_(e.x,e.y),()=>{const l=e.lunge>0?Math.sin(e.lunge/.2*Math.PI)*4:0,m=e.t==='skel'&&e.lunge>0?M.skelS:M[e.t];drawM(m,e.x+Math.cos(e.yaw)*l,e.y+Math.sin(e.yaw)*l,e.yaw,e.fly?5+Math.sin(time*3+e.x)*2:Math.abs(Math.sin(e.walk))*1.2,e.fl,e.fly?.72:null,SCALE(e.t))}]);
   if(chest&&vis(chest))L.push([sy_(chest.x,chest.y),()=>drawM(M.chest,chest.x,chest.y+Math.sin(time*3)*.6,chest.yaw,0,0)]);
-  if(pl.alive&&state!=='title')L.push([sy_(pl.x,pl.y),()=>{const l=pl.sw>0?Math.sin(pl.sw/.2*Math.PI)*3:0;drawM(pl.sw>0?M.heroS:M.hero,pl.x+Math.cos(pl.yaw)*l,pl.y+Math.sin(pl.yaw)*l,pl.yaw,pl.moving?Math.abs(Math.sin(pl.walk))*1.2:0,pl.hurt>.15?1:0)}]);
+  for(const lr of lairs)if(vis(lr))L.push([sy_(lr.x,lr.y),()=>drawM(M.lair,lr.x,lr.y,lr.yaw,0,lr.fl)]);
+  if(pl.alive&&state!=='title')L.push([sy_(pl.x,pl.y),()=>{const l=pl.sw>0?Math.sin(pl.sw/.2*Math.PI)*3:0;drawM(heroM(),pl.x+Math.cos(pl.yaw)*l,pl.y+Math.sin(pl.yaw)*l,pl.yaw,pl.moving?Math.abs(Math.sin(pl.walk))*1.2:0,pl.hurt>.15?1:0)}]);
   for(const v of vils)if(!v.hid&&vis(v))L.push([sy_(v.x,v.y),()=>{const mm=M.vil[v.m],mv=v.st==='go'||v.st==='ret'||v.st==='home';drawM(v.sw>0?mm[1]:mm[0],v.x,v.y,v.yaw,mv?Math.abs(Math.sin(v.walk)):0,v.fl);
     if(v.carry){const p=w2s(v.x,v.y,19),z=zoom*3.2;ctx.fillStyle=RCOL[v.carry.k];ctx.fillRect(p.x-z/2,p.y-z/2,z,z);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-z/2,p.y+z/4,z,z/4)}}]);
-  for(const g of guards)if(vis(g))L.push([sy_(g.x,g.y),()=>drawM(g.sw>0?M.guardS:M.guard,g.x,g.y,g.yaw,g.path.length?Math.abs(Math.sin(g.walk)):0,g.fl)]);
+  for(const g of guards)if(vis(g))L.push([sy_(g.x,g.y),()=>drawM(g.sw>0?M.guardS:M.guard,g.x,g.y,g.yaw,g.path.length?Math.abs(Math.sin(g.walk)):0,g.fl,null,g.elite?1.18:1)]);
   for(const f of falls)if(vis(f))L.push([sy_(f.x,f.y)+.5,()=>drawFall(f)]);
   L.sort((p,q)=>p[0]-q[0]);for(const it of L)it[1]();
-  if(pl.alive&&state==='play')drawM(pl.sw>0?M.heroS:M.hero,pl.x,pl.y,pl.yaw,0,0,.3);
+  if(pl.alive&&state==='play')drawM(heroM(),pl.x,pl.y,pl.yaw,0,0,.3);
   if(hv&&!hv.demo&&sel){const sz=hv.sz;drawM(M[sel],(hv.tx+sz/2)*TS,(hv.ty+sz/2)*TS,0,0,0,.55)}
   // arrows
   ctx.lineCap='round';
   for(const ar of arrows){if(ar.mg){const p=w2s(ar.x,ar.y,ar.z),z=zoom*2.4;ctx.fillStyle='#7a3fc0';ctx.fillRect(p.x-z,p.y-z,2*z,2*z);ctx.fillStyle='#f1dcff';ctx.fillRect(p.x-z/2,p.y-z/2,z,z);continue}const p=w2s(ar.x,ar.y,ar.z),vx=ar.vx||0,vy=ar.vy||0,q=w2s(ar.x-vx*7,ar.y-vy*7,ar.z+1.5);ctx.strokeStyle='#5e3c1d';ctx.lineWidth=zoom*.9;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#e8e8ea';ctx.fillRect(p.x-zoom*.6,p.y-zoom*.6,zoom*1.2,zoom*1.2)}
+  for(const a of eshots){const p=w2s(a.x,a.y,a.z),q=w2s(a.x-a.vx*6,a.y-a.vy*6,a.z);ctx.strokeStyle='#3a2a20';ctx.lineWidth=zoom*.8;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#ff5a3a';ctx.fillRect(p.x-zoom*.6,p.y-zoom*.6,zoom*1.2,zoom*1.2)}
   // particles
   for(const p of parts){const s=w2s(p.x,p.y,p.z),t=p.life/p.max,z=p.size*zoom;
     if(p.col==='fire')ctx.fillStyle=t>.66?'#ffe07a':t>.33?'#ff9a2e':'#c8401e';else if(p.col==='smoke'){ctx.globalAlpha=t*.5;ctx.fillStyle='#cfcfcf'}else ctx.fillStyle=p.col;
     ctx.fillRect(s.x-z/2,s.y-z/2,z,z);ctx.globalAlpha=1}
+  {const se=season();if(state==='play'&&(se===3||se===2)){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=se===3?'rgba(210,225,255,.12)':'rgba(255,140,40,.05)';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(DPR,0,0,DPR,DPR*sx,DPR*sy)}}
   // lighting
   const dk=darkness();
   if(dk>0){
@@ -898,6 +965,7 @@ function render(){
   if(state==='play'){
     for(const bl of blds)if(vis(bl)&&bl.t!=='keep')hpBar(bl.x,bl.y,M[bl.t].h*.9,bl.hp,bl.max,'#9aa7c4');
     for(const e of ens)if(vis(e)&&e!==boss)hpBar(e.x,e.y,M[e.t].h,e.hp,e.max,'#e0503c');
+    for(const lr of lairs)if(vis(lr))hpBar(lr.x,lr.y,M.lair.h,lr.hp,lr.max,'#c46bff');
     for(const u of guards.concat(vils))if(!u.hid&&vis(u))hpBar(u.x,u.y,17,u.hp,u.max,'#7fd06a');
     ctx.textAlign='center';ctx.font=`700 ${Math.round(9+zoom*1.6)}px system-ui,-apple-system,sans-serif`;
     for(const f of floats){const p=w2s(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle='#000';ctx.fillText(f.txt,p.x+1,p.y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,p.x,p.y)}ctx.globalAlpha=1;
@@ -926,6 +994,9 @@ function autoBuild(){
   if(cnt('tower')<2+day)list.push('tower');
   if(day>=2&&cnt('barracks')<Math.min(3,day-1))list.push('barracks');
   if(cnt('mine')<3)list.push('mine');
+  if(day>=2&&cnt('forge')<1)list.push('forge');
+  if(day>=4&&cnt('academy')<1)list.push('academy');
+  if(day>=3&&cnt('tavern')<Math.min(3,1+Math.floor(day/5))&&lds<72)list.push('tavern');
   if(st.c>=4&&cnt('mage')<2+Math.floor(day/2))list.push('mage');
   if(cnt('wwall')+cnt('swall')<day*6)list.push(st.s>st.w?'swall':'wwall');
   for(const t of list){const d=BT[t];if(!afford(d.cost))continue;
@@ -939,17 +1010,20 @@ function autoTick(dt){
   AU.act=false;AU.dt=dt;if(!pl.alive){AU.path=[];return null}
   /* fight: enemies near the hero, or near the keep at night */
   let e=null,bd=1e9;for(const o of ens){const d=Math.hypot(o.x-pl.x,o.y-pl.y),k=Math.hypot(o.x-keep.x,o.y-keep.y);if((d<110||(phase==='night'&&k<200))&&d<bd){bd=d;e=o}}
-  if(e){AU.mode='fight';AU.path=[];let n=0;for(const o of ens)if(Math.hypot(o.x-pl.x,o.y-pl.y)<58)n++;if(n>=3&&st.c>=2&&spellCd<=0)castSpell();
-    if(bd<e.r+14){AU.act=true;return null}return autoGo(e.x,e.y,1,.5)}
+  if(e){AU.mode='fight';AU.path=[];let n=0;for(const o of ens)if(Math.hypot(o.x-pl.x,o.y-pl.y)<58)n++;if(n>=3&&st.c>=spellCost()&&spellCd<=0)castSpell();
+    if(bd<e.r+14||cls==='ranger'&&bd<92){AU.act=true;return null}return autoGo(e.x,e.y,1,.5)}
   if(AU.mode==='fight')AU.mode='';
   if(phase==='night'||phaseT<6&&phase==='day'){const gx=keep.x,gy=keep.y+2.3*TS;AU.mode='';if(Math.hypot(gx-pl.x,gy-pl.y)<10){AU.path=[];return null}return autoGo(gx,gy,1,2)}
+  if(AU.mode==='lair'){const L=AU.lair;if(!L||!lairs.includes(L)||pl.hp<pl.max*.35){AU.mode='';AU.lair=null;AU.path=[]}else{const d=Math.hypot(L.x-pl.x,L.y-pl.y);if(d<20){pl.yaw=Math.atan2(L.y-pl.y,L.x-pl.x);AU.act=true;AU.path=[];return null}return autoGo(L.x,L.y,1,1.5)}}
   if(AU.go){AU.go=0;AU.path=[];AU.tgt=null;AU.mode=''}
+  if((AU.techT=(AU.techT??10)-dt)<=0){AU.techT=10;autoTech()}
   if((AU.buildT-=dt)<=0){AU.buildT=4;autoBuild()}
   /* stuck: re-plan */
   if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5){if((AU.stuck+=dt)>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
   if(!AU.path.length&&AU.mode==='gather'&&AU.tgt&&res.includes(AU.tgt)&&!(AU.tgt.t==='bush'&&AU.tgt.ber<=0)){const r=AU.tgt,d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<20){pl.yaw=Math.atan2(r.y-pl.y,r.x-pl.x);AU.act=true;return null}return{x:(r.x-pl.x)/d,y:(r.y-pl.y)/d}}
   if(!AU.path.length){
     AU.tgt=null;
+    {let bL=null,bd2=1e9;for(const L of lairs)if(seen[idx(L.tx,L.ty)]){const d=Math.hypot(L.x-pl.x,L.y-pl.y);if(d<bd2){bd2=d;bL=L}}if(bL&&lvl>=3&&pl.hp>pl.max*.75&&phaseT>35&&Math.random()<.2){AU.mode='lair';AU.lair=bL;return null}}
     if((AU.expT-=dt)<=0){AU.expT=35+Math.random()*25;AU.mode='explore';if(autoPath(i=>{if(!seen[i]||Math.random()>.12)return null;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!seen[j])return 1}return null}))return autoStep()}
     if(chest&&Math.random()<.3){const ci=idx(chest.tx,chest.ty);AU.mode='chest';if(autoPath(i=>i===ci?1:null,9000))return autoStep()}
     const want=st.f<8?'f':st.s*1.5<st.w?'s':'w';AU.mode='gather';
@@ -968,12 +1042,201 @@ function autoGo(x,y,near,every){AU.go=1;const d=Math.hypot(x-pl.x,y-pl.y),tx=Mat
   return autoStep()||{x:(x-pl.x)/(d||1),y:(y-pl.y)/(d||1)}}
 function autoStep(){if(!AU.path.length)return null;const c=tileC(AU.path[0]),dx=c.x-pl.x,dy=c.y-pl.y,l=Math.hypot(dx,dy);if(l<3){AU.path.shift();return AU.path.length?autoStep():null}return{x:dx/l,y:dy/l}}
 /* keep testing across game over and victory */
-setInterval(()=>{if(!AU.on)return;if(state==='over'){if((AU.endT+=1)>=6){AU.endT=0;newGame();toast('Chơi tự động: bắt đầu ván mới','good','auto')}}else if(state==='win'){if((AU.endT+=1)>=4){AU.endT=0;endless=true;state='play';$('ov').classList.add('hide')}}else AU.endT=0},1000);
+setInterval(()=>{if(!AU.on)return;if(state==='over'){if((AU.endT+=1)>=6){AU.endT=0;newGame(Object.keys(CLS)[Math.floor(Math.random()*3)]);toast('Chơi tự động: bắt đầu ván mới','good','auto')}}else if(state==='win'){if((AU.endT+=1)>=4){AU.endT=0;endless=true;state='play';$('ov').classList.add('hide')}}else AU.endT=0},1000);
+
+/* ================= depth: seasons, village life, tech, events, monster lairs, hero classes & perks, saving ================= */
+let paused=false,modalOn=false,lds=60,ldsBuff=0,ldsT=0,cls='knight',PK={},TECH={},lairs=[],eshots=[],resGone=[],evDone=0,PKq=0,PT_='';
+const SEASONS=[['Xuân','#a6e88f'],['Hạ','#ffd76a'],['Thu','#ffa05a'],['Đông','#cfe4ff']],SEASON_LEN=4;
+const SEASON_TXT=['Mùa xuân: bụi quả mọc lại nhanh gấp đôi, lòng dân phấn chấn','Mùa hạ: ruộng lớn nhanh hơn, coi chừng giông bão','Mùa thu: ruộng được mùa, có thể mở hội gặt','Mùa đông: ruộng đóng băng, mọi người ăn nhiều hơn. Hãy tích trữ lương thực!'];
+const season=()=>Math.floor((day-1)/SEASON_LEN)%4;
+const has=k=>!!TECH[k];
+const roundP=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0)};
+const moodK=()=>.75+lds/200;
+const foodMul=()=>(has('granary')?1.33:1)*(season()===3?.8:1);
+const gmul=k=>k==='w'&&has('axe')||k==='s'&&has('pick')?1.5:1;
+const hy=k=>Math.max(1,roundP(gmul(k)*(1+.35*(PK.gat||0))));
+const spellCost=()=>cls==='mage'?1:2,spellCdMax=()=>(cls==='mage'?3:6)*Math.pow(.8,PK.arc||0);
+const gDmg=g=>(g.elite?18:10)*(has('sword')?1.3:1)*(1+.2*(PK.lead||0));
+const DIE={boss:'bruteDie',archer:'skelDie',shaman:'ghostDie',sapper:'bruteDie'};
+const NEWFOE={3:' Coi chừng hồn ma bay xuyên tường',4:' Cung thủ xương bắn tên từ xa',5:' Quỷ bom sẽ lao vào tường và phát nổ',6:' Phù thủy sẽ hồi máu cho bầy quái'};
+
+/* ---- villagers: names and trades ---- */
+const VN=['An','Bình','Cúc','Dũng','Đào','Giang','Hà','Hải','Hoa','Hùng','Khoa','Lan','Linh','Long','Mai','Minh','Nam','Ngọc','Nhung','Phong','Phúc','Quang','Sơn','Tâm','Thảo','Thắng','Trang','Trung','Tú','Vân','Vy','Xuân','Yến','Bảo','Cường','Duyên','Hiếu','Kiên','Lộc','My'];
+const PRO={w:'Tiều phu',s:'Thợ đá',f:'Nông dân'};
+const vilName=()=>VN[Math.floor(Math.random()*VN.length)];
+function pickPro(){const c={w:0,s:0,f:0};for(const v of vils)if(v.pro)c[v.pro]++;if(st.f<20&&c.f<=Math.min(c.w,c.s))return'f';return['w','s','f'].sort((a,b)=>c[a]-c[b])[0]}
+
+/* ---- hero classes and perks ---- */
+const CLS={knight:{n:'Hiệp sĩ',hp:140,dm:1,d:'Máu dày, giảm 20% sát thương phải nhận. Vững vàng giữa vòng vây.'},
+  ranger:{n:'Cung thủ',hp:95,dm:.85,d:'Bắn tên vào quái trong tầm xa, chạy nhanh hơn 10%. Đánh từ xa an toàn.'},
+  mage:{n:'Pháp sư',hp:85,dm:.8,d:'Lửa thần chỉ tốn 1 tinh thể, hồi nhanh gấp đôi, mạnh hơn 30%. Mỗi bình minh nhận 1 tinh thể.'}};
+function heroMax(){return Math.round((CLS[cls].hp+(lvl-1)*10+25*(PK.hp||0))*(has('armor')?1.4:1))}
+function syncHeroMax(){const m=heroMax(),r=pl.hp/(pl.max||1);pl.max=m;pl.hp=Math.min(m,Math.max(1,r*m))}
+function heroM(){const k=cls==='knight'?'hero':'hero_'+cls;return pl.sw>0&&M[k+'S']?M[k+'S']:M[k]}
+const PERKS={str:['Sức mạnh','+20% sát thương'],hp:['Da thép','+25 máu tối đa'],spd:['Nhanh nhẹn','+12% tốc độ chạy'],ls:['Hút máu','Hồi máu bằng 8% sát thương gây ra'],
+  gat:['Bàn tay vàng','+35% tài nguyên khi tự tay khai thác'],lead:['Thủ lĩnh','Lính +20% sát thương và máu'],arc:['Pháp lực','Lửa thần hồi nhanh hơn 20%, rộng hơn 15%'],reg:['Kiên cường','Hồi máu nhanh gấp đôi']};
+function upGuards(f){for(const g of guards){g.max=Math.round(g.max*f);g.hp=Math.round(g.hp*f)}}
+function offerPerk(){const ks=Object.keys(PERKS).sort(()=>Math.random()-.5).slice(0,3);
+  modal('Lên cấp '+lvl+': chọn một thiên phú','Mỗi lần lên cấp, anh hùng học thêm một thiên phú. Chọn lại cùng loại thì cộng dồn.',
+    ks.map(k=>({t:PERKS[k][0]+(PK[k]?' (đang có '+PK[k]+')':''),d:PERKS[k][1],f:()=>{PK[k]=(PK[k]||0)+1;if(k==='hp')syncHeroMax();if(k==='lead')upGuards(1.2);snd('levelup');toast('Thiên phú mới: '+PERKS[k][0],'good','perk')}})))}
+
+/* ---- modal choices (pauses the game) ---- */
+function modal(title,text,opts,noAuto){paused=modalOn=true;const m=$('modal');m.innerHTML='<h3></h3><p></p><div class="mopts"></div>';
+  m.querySelector('h3').textContent=title;m.querySelector('p').textContent=text;const box=m.querySelector('.mopts');
+  for(const o of opts){const b=document.createElement('button');b.className='mb'+(o.own?' own':'');b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=o.t;b.querySelector('small').textContent=o.d||'';
+    b.disabled=o.ok===false;b.onclick=()=>{closeModal();if(o.f)o.f();updHud(true)};box.appendChild(b)}
+  m.hidden=false;snd('select');clearTimeout(m._au);
+  if(AU.on&&!noAuto)m._au=setTimeout(()=>{if(m.hidden)return;const b=[...box.children].find(x=>!x.disabled);if(b)b.click()},1800);
+  else if(AU.on&&noAuto)m._au=setTimeout(()=>{if(!m.hidden)closeModal()},1500)}
+function closeModal(){const m=$('modal');m.hidden=true;clearTimeout(m._au);paused=modalOn=false}
+
+/* ---- technology ---- */
+const TECHS=[
+  {k:'axe',n:'Rìu thép',d:'Gỗ khai thác +50%',c:{w:20,s:15},b:'forge'},
+  {k:'pick',n:'Cuốc thép',d:'Đá khai thác +50%, hầm mỏ +25%',c:{w:15,s:20},b:'forge'},
+  {k:'plow',n:'Lưỡi cày sắt',d:'Ruộng làm ra lương thực nhanh hơn 35%',c:{w:30,s:10},b:'forge'},
+  {k:'sword',n:'Kiếm thép',d:'Anh hùng và lính +30% sát thương',c:{w:10,s:30},b:'forge'},
+  {k:'armor',n:'Giáp xích',d:'Anh hùng và lính +40% máu',c:{w:20,s:40},b:'forge',r:'sword'},
+  {k:'mason',n:'Thợ xây lành nghề',d:'Tường, cổng, tháp canh +60% máu',c:{s:40},b:'forge',r:'pick'},
+  {k:'granary',n:'Kho thóc',d:'Mọi người ăn ít hơn 25%',c:{w:40,s:10},b:'forge',r:'plow'},
+  {k:'fireArrow',n:'Tên lửa',d:'Tháp canh bắn tên lửa thiêu đốt quái',c:{w:30,c:3},b:'academy'},
+  {k:'arcane',n:'Tinh thể tinh luyện',d:'Tháp phép +40% tầm và sát thương, hầm mỏ ra tinh thể nhiều hơn',c:{s:20,c:6},b:'academy'},
+  {k:'frost',n:'Băng giá',d:'Lửa thần làm quái chậm một nửa trong 4 giây',c:{w:10,c:5},b:'academy'},
+  {k:'fire2',n:'Hỏa ngục',d:'Lửa thần rộng hơn 40%, mạnh hơn 50%',c:{s:20,c:8},b:'academy',r:'frost'},
+  {k:'heal',n:'Thánh quang',d:'Lửa thần hồi 30 máu cho anh hùng và người quanh mình',c:{f:20,c:6},b:'academy',r:'frost'},
+];
+const WALLT={wwall:1,swall:1,gate:1,tower:1};
+function research(T){if(has(T.k)||!afford(T.c))return;for(const k in T.c)st[k]-=T.c[k];TECH[T.k]=1;ev('tech');snd('quest');toast('Đã nghiên cứu: '+T.n,'good','tech');
+  if(T.k==='mason')for(const b of blds)if(WALLT[b.t]){b.max=Math.round(b.max*1.6);b.hp=Math.round(b.hp*1.6)}
+  if(T.k==='armor'){syncHeroMax();upGuards(1.4)}flowDirty=true}
+function openTech(){const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='academy');
+  const opts=TECHS.map(T=>{const own=has(T.k),bOK=T.b==='forge'?fo:ac,rOK=!T.r||has(T.r),why=own?'đã có':!bOK?'cần xây '+BT[T.b].n:!rOK?'cần '+TECHS.find(x=>x.k===T.r).n+' trước':!afford(T.c)?'chưa đủ tài nguyên':'';
+    return{t:(own?'✓ ':'')+T.n+(own?'':' · '+costTxt(T.c)),d:T.d+(why?' · '+why:''),ok:!own&&bOK&&rOK&&afford(T.c),own,f:()=>research(T)}});
+  opts.push({t:'Đóng',d:''});
+  modal('Công nghệ','Lò rèn mở công cụ, vũ khí và giáp. Học viện mở phép thuật. Công nghệ có hiệu lực suốt ván.',opts,true)}
+function autoTech(){const fo=blds.some(b=>b.t==='forge'),ac=blds.some(b=>b.t==='academy');const c=TECHS.filter(T=>!has(T.k)&&(T.b==='forge'?fo:ac)&&(!T.r||has(T.r))&&afford(T.c));if(c.length)research(c[Math.floor(Math.random()*c.length)])}
+
+/* ---- production ---- */
+function prodPeriod(b){const d=BT[b.t];if(b.t==='farm')return d.every*(has('plow')?.65:1)*(season()===1?.85:1);return d.every}
+function produce(b){
+  if(b.t==='farm'){if(season()===3){occLabel(b,'Ruộng đóng băng vì mùa đông','fz',90);return}const n=roundP((season()===2?1.5:1)*moodK());if(n>0)gain('f',n,b.x,b.y);return}
+  if(b.t==='mine'){gain('s',Math.max(1,roundP(2*moodK()*(has('pick')?1.25:1))),b.x,b.y);if(Math.random()<(has('arcane')?.5:.3))setTimeout(()=>gain('c',1,b.x,b.y+4),300);return}
+  b.pi++;gain(b.pi%2?'w':'s',1,b.x,b.y)}
+
+/* ---- monster lairs ---- */
+function findLairSpot(R,r0,r1){for(let k=0;k<300;k++){const a=R()*TAU,rd=r0+R()*(r1-r0),tx=Math.floor(MC+Math.cos(a)*rd),ty=Math.floor(MC+Math.sin(a)*rd);
+  if(tx<3||ty<3||tx>MW-4||ty>MW-4)continue;const i=idx(tx,ty);if(tiles[i]||bAt[i]||ore[i])continue;if(lairs.some(L=>Math.hypot(L.tx-tx,L.ty-ty)<14))continue;return[tx,ty]}return null}
+function addLair(tx,ty,lv){const L={tx,ty,x:(tx+.5)*TS,y:(ty+.5)*TS,lv,max:Math.round(450*(1+.25*lv)),hp:0,sum:-99,fl:0,yaw:hash(tx,ty,5)*TAU};L.hp=L.max;
+  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){if(!inMap(tx+x,ty+y))continue;const i=idx(tx+x,ty+y),r=resAt[i];if(r){resAt[i]=null;const j=res.indexOf(r);if(j>=0)res.splice(j,1);resGone.push(i)}}
+  tiles[idx(tx,ty)]=2;lairs.push(L);flowDirty=mmDirty=true;return L}
+function hitLair(L,d){L.hp-=d;L.fl=.12;snd('bHitStone',L.x,L.y);burst(L.x,L.y,10,'#9a5fe0',5,30);
+  if(time-L.sum>7){L.sum=time;const n=1+Math.min(3,Math.floor(day/4));for(let i=0;i<n;i++){const a=Math.random()*TAU,t=day>=5&&Math.random()<.4?'skel':'wolf',x=L.x+Math.cos(a)*22,y=L.y+Math.sin(a)*22;if(!blocked(x,y,5,true))mkEnemy(t,x,y,a)}
+    snd('howl',L.x,L.y,.6);label(L.x,L.y,'Hang ổ thả quái ra bảo vệ!','#ffb4a8','lairw',1.6)}
+  if(L.hp<=0)destroyLair(L)}
+function destroyLair(L){const i=lairs.indexOf(L);if(i<0)return;lairs.splice(i,1);tiles[idx(L.tx,L.ty)]=0;flowDirty=mmDirty=true;snd('bBreak',L.x,L.y);snd('quest');shake=.4;
+  burst(L.x,L.y,8,'#9a5fe0',40,80,1.1,1.8);gain('c',3+Math.floor(L.lv/2),L.x,L.y);setTimeout(()=>gain('s',15+L.lv*3,L.x,L.y+4),250);setTimeout(()=>gain('w',15+L.lv*2,L.x,L.y+8),500);
+  addXp(30+L.lv*5);ldsBuff+=10;ev('lair');toast('Đã phá hang ổ quỷ! Từ nay bớt quái kéo đến mỗi đêm','good','lair')}
+
+/* ---- new monster behaviour ---- */
+function archerTick(e,u,pd){let tg=null;if(u&&pd<e.range)tg=u;else{let bd=e.range-14;for(const b of blds){if(b.t==='farm')continue;const d=rectDist(b,e.x,e.y);if(d<bd){bd=d;tg=b}}}
+  if(!tg)return false;e.yaw=Math.atan2(tg.y-e.y,tg.x-e.x);
+  if(e.atk<=0){e.atk=e.rate;e.lunge=.15;eshots.push({x:e.x,y:e.y,z:9,t:tg,dmg:tg.sz?e.bd:e.dmg,sp:150,vx:0,vy:0});snd('arrow',e.x,e.y,.45)}return true}
+function shamanTick(e,dt){if((e.heal=(e.heal??2)-dt)>0)return;e.heal=3.2;let n=0;
+  for(const o of ens)if(o!==e&&o.hp<o.max&&Math.hypot(o.x-e.x,o.y-e.y)<60){o.hp=Math.min(o.max,o.hp+o.max*.18);n++;if(seenAt(o.x,o.y))burst(o.x,o.y,10,'#7dff9a',4,18)}
+  if(n){snd('zap',e.x,e.y,.45);if(seenAt(e.x,e.y))burst(e.x,e.y,12,'#7dff9a',10,30)}}
+function boom(e){const i=ens.indexOf(e);if(i<0)return;ens.splice(i,1);snd('rockBreak',e.x,e.y);snd('club',e.x,e.y);if(Math.hypot(e.x-camX,e.y-camY)<200)shake=Math.max(shake,.35);
+  burst(e.x,e.y,8,'fire',30,70,.7,2);burst(e.x,e.y,8,'#555',14,40,1,2);
+  for(const b of blds.slice())if(rectDist(b,e.x,e.y)<26)hurtB(b,e.bd);
+  if(pl.alive&&Math.hypot(pl.x-e.x,pl.y-e.y)<26)hurtPlayer(e.dmg);for(const u of vils.concat(guards))if(!u.hid&&Math.hypot(u.x-e.x,u.y-e.y)<26)hurtUnit(u,e.dmg)}
+
+/* ---- random events at daytime ---- */
+const nb=t=>{let n=0;for(const b of blds)if(b.t===t)n++;return n};
+function fireEvent(){const se=season(),E=[],add=(w,f)=>E.push([w,f]);
+  add(3,()=>modal('Thương nhân lữ hành','Một đoàn xe thồ ghé cổng thành, mời đổi hàng trước khi trời tối.',[
+    {t:'Đổi 20 gỗ lấy 3 tinh thể',ok:st.w>=20,f:()=>{st.w-=20;st.c+=3;snd('chest')}},
+    {t:'Đổi 15 đá lấy 18 lương thực',ok:st.s>=15,f:()=>{st.s-=15;st.f+=18;snd('chest')}},
+    {t:'Mua 12 gỗ và 12 đá bằng 14 lương thực',ok:st.f>=14,f:()=>{st.f-=14;st.w+=12;st.s+=12;snd('chest')}},
+    {t:'Tiễn khách'}]));
+  if(guards.length<14)add(2,()=>{const nm=vilName();modal('Hiệp sĩ lang thang','Hiệp sĩ '+nm+' đi ngang qua, xin được ở lại phục vụ Dạ Thành nếu có cơm ăn.',[
+    {t:'Mời gia nhập · 15 lương thực',d:'Một hiệp sĩ tinh nhuệ: máu gấp đôi, đánh mạnh gần gấp đôi lính thường',ok:st.f>=15,f:()=>{st.f-=15;newGuard(keep,{elite:1,name:'Hiệp sĩ '+nm});snd('recruit',keep.x,keep.y);toast('Hiệp sĩ '+nm+' đã gia nhập','good','knight')}},
+    {t:'Từ chối'}])});
+  if(vils.length>=5&&se!==0)add(1.5,()=>modal('Dịch sốt','Vài nhà trong làng lên cơn sốt. Thầy lang cần thảo dược tinh thể.',[
+    {t:'Mua thuốc · 2 tinh thể, 10 lương thực',ok:st.c>=2&&st.f>=10,f:()=>{st.c-=2;st.f-=10;ldsBuff+=5;toast('Cả làng qua cơn sốt','good','ev')}},
+    {t:'Cách ly người bệnh',d:'2 dân làng rời đi, lòng dân giảm',f:()=>{for(let i=0;i<2&&vils.length;i++)dropUnit(vils[Math.floor(Math.random()*vils.length)]);ldsBuff-=12;toast('2 dân làng đã rời đi theo người bệnh','bad','ev')}}]));
+  {const cap=nb('house')*2-vils.length;add(2,()=>modal('Đoàn người tị nạn','Một nhóm dân từ làng bị quỷ đốt xin vào thành trú ẩn.',[
+    {t:'Đón họ vào làng',d:cap>0?'+'+Math.min(3,cap)+' dân làng, lòng dân tăng':'Cần nhà trống để đón họ',ok:cap>0,f:()=>{let n=0;for(const h of blds)if(h.t==='house')while(n<3&&vils.filter(v=>v.home===h).length<2){newVil(h);n++}ldsBuff+=6;toast('+'+n+' dân làng mới','good','ev')}},
+    {t:'Tặng lương thực rồi tiễn · 8 lương thực',ok:st.f>=8,f:()=>{st.f-=8;ldsBuff+=4}},
+    {t:'Đóng cổng',d:'Lòng dân giảm',f:()=>{ldsBuff-=6}}]))}
+  if(se===2)add(3,()=>modal('Lễ hội mùa gặt','Lúa đã chín. Dân làng muốn mở hội ăn mừng trước khi đông về.',[
+    {t:'Mở hội · 25 lương thực',d:'Lòng dân tăng mạnh, anh hùng được thêm kinh nghiệm',ok:st.f>=25,f:()=>{st.f-=25;ldsBuff+=30;addXp(15);snd('victory');toast('Cả làng mở hội linh đình!','good','ev')}},
+    {t:'Để năm sau'}]));
+  if(lairs.some(L=>!seen[idx(L.tx,L.ty)]))add(2,()=>modal('Tấm bản đồ cũ','Một người thợ săn mang về tấm da vẽ đường tới hang ổ quỷ.',[
+    {t:'Xem bản đồ',d:'Mở vùng có hang ổ quỷ trên bản đồ',f:()=>{const L=lairs.find(L=>!seen[idx(L.tx,L.ty)]);if(L){reveal(L.tx,L.ty,6);toast('Hang ổ quỷ đã hiện trên bản đồ. Phá nó để bớt quái mỗi đêm','good','ev')}}}]));
+  if(se===1)add(2,()=>modal('Giông bão kéo tới','Mây đen vần vũ, gió giật mạnh dần.',[
+    {t:'Gia cố nhà cửa · 12 gỗ',ok:st.w>=12,f:()=>{st.w-=12;toast('Nhà cửa đã được gia cố','good','ev')}},
+    {t:'Mặc kệ',d:'Vài công trình sẽ hư hại',f:()=>{const B=blds.filter(b=>b.t!=='keep');for(let i=0;i<3&&B.length;i++){const b=B.splice(Math.floor(Math.random()*B.length),1)[0];b.hp=Math.max(1,b.hp-b.max*.4);b.fl=.3}snd('bHitWood');toast('Bão quật đổ mái nhà và hàng rào','bad','ev')}}]));
+  add(1.5,()=>modal('Người hát rong','Một nghệ sĩ hát rong xin hát cho dân làng nghe.',[
+    {t:'Mời hát · 5 lương thực',d:'Lòng dân tăng',ok:st.f>=5,f:()=>{st.f-=5;ldsBuff+=12}},{t:'Tiễn đi'}]));
+  if(se===3)add(3,()=>modal('Đêm giá rét','Tuyết phủ trắng mái nhà. Dân làng xin củi để sưởi.',[
+    {t:'Phát củi sưởi · 15 gỗ',d:'Lòng dân tăng',ok:st.w>=15,f:()=>{st.w-=15;ldsBuff+=8}},{t:'Mặc kệ',d:'Lòng dân giảm',f:()=>{ldsBuff-=10}}]));
+  let s=0;for(const e of E)s+=e[0];let r=Math.random()*s;for(const[w,f]of E){if((r-=w)<=0){f();return}}}
+
+/* ---- per-frame and per-dawn ---- */
+function depthTick(dt){
+  if((ldsT-=dt)<=0){ldsT=2;const pop=vils.length+guards.length,se=season();
+    const tg=55+(st.f>=pop*2?10:st.f>0?0:-25)+Math.min(15,nb('fire')*3)+Math.min(25,nb('tavern')*10)+(se===3?-8:se===0?5:0);
+    ldsBuff*=.985;lds=clamp(Math.round(tg+ldsBuff),0,100)}
+  if(phase==='day'&&!evDone&&day>=2&&phaseLen-phaseT>22){evDone=1;if(Math.random()<.7)fireEvent()}
+  if(PKq>0&&!modalOn){PKq--;offerPerk();return}
+  if(season()===3&&Q>0){const n=roundP(dt*(Q>1?30:15)),hw=W/zoom*.7,hh=H/zoom*.7;for(let i=0;i<n;i++)parts.push({x:camX+(Math.random()-.5)*2*hw,y:camY+(Math.random()-.5)*2*hh-20,z:40+Math.random()*30,vx:-5+Math.random()*3,vy:3,vz:-16,life:3,max:3,col:'#eef4ff',size:.9,g:0})}
+  for(const L of lairs){L.fl-=dt;if(Math.abs(L.x-camX)<260&&Math.abs(L.y-camY)<260&&Math.random()<dt*3&&seen[idx(L.tx,L.ty)])parts.push({x:L.x+(Math.random()-.5)*20,y:L.y+(Math.random()-.5)*20,z:4,vx:0,vy:0,vz:10,life:1.2,max:1.2,col:'#b98cff',size:1.1,g:0})}
+  for(let i=eshots.length-1;i>=0;i--){const a=eshots[i],t=a.t,alive=t===pl?pl.alive:t.sz?blds.includes(t):(vils.includes(t)||guards.includes(t))&&!t.hid;if(!alive){eshots.splice(i,1);continue}
+    const dx=t.x-a.x,dy=t.y-a.y,l=Math.hypot(dx,dy)||1;if(l<a.sp*dt+3){eshots.splice(i,1);if(t===pl)hurtPlayer(a.dmg);else if(t.sz)hurtB(t,a.dmg);else hurtUnit(t,a.dmg);continue}
+    a.x+=dx/l*a.sp*dt;a.y+=dy/l*a.sp*dt;a.vx=dx/l;a.vy=dy/l}
+}
+function dawnTick(){evDone=0;const se=season();
+  if((day-1)%SEASON_LEN===0)setTimeout(()=>toast(SEASON_TXT[se],'good','season'),1600);
+  if(lds<25&&vils.length>2&&Math.random()<.6){const v=vils[Math.floor(Math.random()*vils.length)];leave(v,(PRO[v.pro]||'Dân làng')+' '+v.name+' bỏ đi vì bất mãn',n=>n+' dân làng bỏ đi vì bất mãn')}
+  if(day%6===0&&lairs.length<5){const s=findLairSpot(Math.random,30,44);if(s){addLair(s[0],s[1],day);setTimeout(()=>toast('Một hang ổ quỷ mới trồi lên trong bóng tối','bad','lair'),3200)}}
+  saveGame()}
+
+/* ---- choosing a hero ---- */
+function chooseClass(){closeModal();const k=Object.keys(CLS);
+  card('<h2>Chọn anh hùng</h2><p>Mỗi anh hùng một lối chơi. Thiên phú khi lên cấp và công nghệ sẽ làm họ mạnh dần qua từng đêm.</p><div class="mopts">'+k.map(c=>'<button class="mb" data-c="'+c+'"><b>'+CLS[c].n+'</b><small>'+CLS[c].d+'</small></button>').join('')+'</div>');
+  for(const b of $('card').querySelectorAll('[data-c]'))b.onclick=()=>newGame(b.dataset.c)}
+
+/* ---- saving: the world is regenerated from its seed, then the changes are applied ---- */
+const SK='dathanh_save';
+function seenB64(){let s='';for(let i=0;i<MW*MW;i+=8){let b=0;for(let j=0;j<8;j++)if(seen[i+j])b|=1<<j;s+=String.fromCharCode(b)}return btoa(s)}
+function seenLoad(b){const s=atob(b);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);for(let j=0;j<8;j++)seen[i*8+j]=(c>>j)&1}fogV++}
+function saveGame(){if(state!=='play'||phase!=='day'||!keep)return;try{const bi=b=>blds.indexOf(b),q={...QC};delete q._h;
+  localStorage.setItem(SK,JSON.stringify({ver:1,seed,day,phaseT,st:{...st},lvl,xp,cls,PK,TECH,lds,ldsBuff,evDone,qi,qBase,QC:q,kills,resGone,seen:seenB64(),
+    b:blds.map(b=>[b.t,b.tx,b.ty,Math.round(b.hp),Math.round(b.max)]),vl:vils.map(v=>[v.name,v.pro,Math.round(v.hp),bi(v.home)]),gd:guards.map(g=>[g.name||'',g.elite?1:0,Math.round(g.hp),bi(g.post)]),
+    L:lairs.map(L=>[L.tx,L.ty,Math.round(L.hp),L.max,L.lv]),p:[Math.round(pl.x),Math.round(pl.y),Math.round(pl.hp)],ch:chest?[chest.tx,chest.ty]:null,ts:Date.now()}))}catch(e){}}
+function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}if(!o||o.ver!==1)return chooseClass();
+  closeModal();genWorld(o.seed);for(const L of lairs)tiles[idx(L.tx,L.ty)]=0;lairs=[];
+  for(const i of o.resGone){const r=resAt[i];if(r){resAt[i]=null;const j=res.indexOf(r);if(j>=0)res.splice(j,1)}}resGone=o.resGone.slice();
+  seenLoad(o.seen);keep=null;cls=o.cls||'knight';TECH=o.TECH||{};PK=o.PK||{};
+  for(const[t,tx,ty,hp,mx]of o.b){if(!BT[t])continue;const b=placeB(t,tx,ty);b.hp=hp;b.max=mx;if(t==='keep')keep=b}if(!keep)keep=placeB('keep',KT,KT);
+  for(const[tx,ty,hp,mx,lv]of o.L){const L=addLair(tx,ty,lv);L.hp=hp;L.max=mx}
+  Object.assign(st,o.st);day=o.day;phase='day';phaseT=o.phaseT;phaseLen=day===1?FIRSTDAY:DAYLEN;spawnQ=[];endless=true;kills=o.kills||0;sel=null;spellCd=0;blood=false;
+  lvl=o.lvl;xp=o.xp;lds=o.lds??60;ldsBuff=o.ldsBuff||0;evDone=o.evDone||0;PKq=0;qi=o.qi||0;qBase=o.qBase||{};QC=o.QC||{};boss=null;NS={k:0,lost:0};
+  for(const[nm,pro,hp,hi]of o.vl){const h=blds[hi],v=newVil(h&&h.t==='house'?h:keep);v.name=nm;v.pro=pro;v.hp=hp}
+  for(const[nm,el,hp,pi]of o.gd){const g=newGuard(blds[pi]||keep,{elite:el,name:nm});g.hp=Math.min(g.max,hp)}
+  Object.assign(pl,{x:o.p[0],y:o.p[1],alive:true,rt:0,sw:0,cd:0,hurt:0,hun:100,yaw:1.57});pl.max=heroMax();pl.hp=Math.min(pl.max,o.p[2]);
+  chest=o.ch?{tx:o.ch[0],ty:o.ch[1],x:(o.ch[0]+.5)*TS,y:(o.ch[1]+.5)*TS,yaw:0,sp:0}:null;
+  camX=pl.x;camY=pl.y;computeFlow();refreshBar();state='play';$('ov').classList.add('hide');updHud(true);
+  toast('Tiếp tục ván cũ: Ngày '+day+' · '+CLS[cls].n,'good','phase')}
+setInterval(()=>{if(state==='play'&&phase==='day'&&!paused)saveGame()},20000);
+addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
+(function(){let o=null;try{o=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}if(!o||o.ver!==1)return;
+  const b=document.createElement('button');b.className='big';b.id='cont';b.textContent='Tiếp tục · Ngày '+o.day+' · '+(CLS[o.cls]||CLS.knight).n;b.onclick=loadGame;
+  const s=$('start');s.parentNode.insertBefore(b,s);s.classList.add('alt');s.textContent='Ván mới'})();
 
 /* ---------- minimap ---------- */
 const mm=$('mm'),mg=mm.getContext('2d');let mmT=0;
 function drawMini(){
-  if(mmDirty){const g=mmBase.getContext('2d'),im=g.createImageData(MW,MW);for(let i=0;i<MW*MW;i++){let c=tiles[i]?[50,96,150]:ore[i]?[128,118,140]:[78,128,58];const r=resAt[i];if(r)c=r.t==='rock'?[150,150,156]:r.t==='bush'?[110,150,70]:[34,70,44];const p=i*4;im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=255}g.putImageData(im,0,0);mmDirty=false}
+  if(mmDirty){const g=mmBase.getContext('2d'),im=g.createImageData(MW,MW);for(let i=0;i<MW*MW;i++){let c=tiles[i]===1?[50,96,150]:ore[i]?[128,118,140]:[78,128,58];const r=resAt[i];if(r)c=r.t==='rock'?[150,150,156]:r.t==='bush'?[110,150,70]:[34,70,44];const p=i*4;im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=255}g.putImageData(im,0,0);mmDirty=false}
   const S=mm.width,sc=S/58;mg.setTransform(1,0,0,1,0,0);mg.fillStyle='#0b0f08';mg.fillRect(0,0,S,S);
   const cx=camX/TS,cy=camY/TS;mg.setTransform(sc*cs,-sc*sn,sc*sn,sc*cs,S/2-(sc*cs*cx+sc*sn*cy),S/2-(-sc*sn*cx+sc*cs*cy));
   mg.imageSmoothingEnabled=false;mg.drawImage(mmBase,0,0);if(state!=='title'){mg.fillStyle='#060808';mg.fill(fogPaths().m)}
@@ -982,6 +1245,7 @@ function drawMini(){
   mg.fillStyle='#ff3b2a';for(const e of ens)mg.fillRect(e.x/TS-.8,e.y/TS-.8,1.6,1.6);
   if(boss){mg.fillStyle='#c46bff';mg.fillRect(boss.x/TS-1.6,boss.y/TS-1.6,3.2,3.2)}
   if(chest&&Math.floor(time*3)%2===0){mg.fillStyle='#ffd24a';mg.fillRect(chest.tx-1,chest.ty-1,3,3)}
+  mg.fillStyle='#c46bff';for(const lr of lairs)if(seen[idx(lr.tx,lr.ty)])mg.fillRect(lr.tx-1,lr.ty-1,3,3);
   if(pl.alive){mg.fillStyle='#fff';mg.fillRect(pl.x/TS-1,pl.y/TS-1,2,2)}
 }
 
@@ -1002,14 +1266,14 @@ function updHud(force){
   {const el=$('rp'),v=String(vils.length+guards.length);if(el.textContent!==v)el.textContent=v;el.parentNode.title='Dân làng: '+vils.length+' · Lính: '+guards.length+' · Mỗi người ăn 1 lương thực sau mỗi 18–24 giây'}
   for(const[k,id]of[['w','rw'],['s','rs'],['f','rf'],['c','rc']]){const el=$(id),v=fmtN(st[k]);if(el.textContent!==v){el.textContent=v;el.parentNode.title=st[k]+' '+NAMES[k]}}
   {const q=curQuest(),pg=qProg(q),h='<b>Nhiệm vụ:</b> '+q.t+' <span class="pg">'+pg+'/'+q.g+'</span> · thưởng '+rwTxt(q.rw);if(QC._h!==h){QC._h=h;$('quest').innerHTML=h}}
-  {const t='Cấp '+lvl;if($('lvl').textContent!==t)$('lvl').textContent=t;$('bxp').style.width=clamp(xp/xpNeed()*100,0,100)+'%';$('lvl').parentNode.title='Kinh nghiệm '+xp+'/'+xpNeed()+' · Sát thương '+plDmg()}
+  {const t='Cấp '+lvl;if($('lvl').textContent!==t)$('lvl').textContent=t;$('bxp').style.width=clamp(xp/xpNeed()*100,0,100)+'%';$('lvl').parentNode.title='Kinh nghiệm '+xp+'/'+xpNeed()+' · Sát thương '+Math.round(plDmg())}
   $('bossbar').hidden=!(boss&&state==='play');if(boss)$('bbo').style.width=clamp(boss.hp/boss.max*100,0,100)+'%';
-  $('bhp').style.width=clamp(pl.hp/pl.max*100,0,100)+'%';$('bhu').style.width=clamp(pl.hun,0,100)+'%';$('bke').style.width=keep?clamp(keep.hp/keep.max*100,0,100)+'%':'100%';
-  $('ph').textContent=(phase==='day'?'Ngày ':'Đêm ')+day;$('ph').style.color=blood&&phase==='night'?'#ff7a6a':'';const s=Math.max(0,Math.ceil(phaseT));$('pt').innerHTML='<span class="lb">'+(phase==='day'?'đêm tới sau ':'bình minh sau ')+'</span>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('bhp').style.width=clamp(pl.hp/pl.max*100,0,100)+'%';$('bhu').style.width=clamp(pl.hun,0,100)+'%';$('bke').style.width=keep?clamp(keep.hp/keep.max*100,0,100)+'%':'100%';$('bmd').style.width=lds+'%';$('bmd').parentNode.parentNode.title='Lòng dân '+lds+'/100 · năng suất x'+moodK().toFixed(2);
+  $('ph').textContent=(phase==='day'?'Ngày ':'Đêm ')+day;$('ph').style.color=blood&&phase==='night'?'#ff7a6a':'';const s=Math.max(0,Math.ceil(phaseT));{const h='<span style="color:'+SEASONS[season()][1]+'">'+SEASONS[season()][0]+'</span> <span class="lb">'+(phase==='day'?'đêm tới sau ':'bình minh sau ')+'</span>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(PT_!==h){PT_=h;$('pt').innerHTML=h}}
   $('pb').style.width=(phaseT/phaseLen*100)+'%';$('pbw').classList.toggle('n',phase==='night');$('pbw').classList.toggle('bm',blood&&phase==='night');
-  {const el=$('spell');el.classList.toggle('no',st.c<2);el.querySelector('i').style.height=(spellCd/6*100)+'%'}
+  {const el=$('spell');el.classList.toggle('no',st.c<spellCost());el.querySelector('i').style.height=(spellCd/spellCdMax()*100)+'%'}
   for(const el of $('bar').children){const s=el.dataset.s,d=BT[s];el.classList.toggle('on',sel===s);if(sel===s)el.style.setProperty('--k',clamp(selT/SEL_IDLE,0,1).toFixed(2));el.classList.toggle('no',!!d&&!afford(d.cost))}
-  $('tip').textContent=sel?(sel==='demo'?'Chuột trái vào công trình để phá dỡ, hoàn lại 50% · Chuột phải hoặc Esc để thoát':'Chuột trái đặt '+BT[sel].n+' · Chuột phải hoặc Esc để hủy · Q/E xoay góc nhìn'):'WASD di chuyển · Space/chuột trái: đánh, khai thác, sửa · F: Lửa thần · Q/E xoay · 1–0 xây dựng';
+  $('tip').textContent=sel?(sel==='demo'?'Chuột trái vào công trình để phá dỡ, hoàn lại 50% · Chuột phải hoặc Esc để thoát':'Chuột trái đặt '+BT[sel].n+' · Chuột phải hoặc Esc để hủy · Q/E xoay góc nhìn'):'WASD di chuyển · Space/chuột trái: đánh, khai thác, sửa · F: Lửa thần · Q/E xoay · 1–0 xây dựng · T công nghệ';
   $('hud').style.visibility=state==='title'?'hidden':'visible';
   $('dead').style.display=state==='play'&&!pl.alive?'grid':'none';
 }
@@ -1389,7 +1653,7 @@ cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.
 cv.addEventListener('pointerleave',()=>{mouse.in=false;actHeld=false});
 cv.addEventListener('pointerdown',e=>{const t0=performance.now();try{onCvDown(e)}finally{DG.ev+=performance.now()-t0}});
 function onCvDown(e){
-  mouse.x=e.clientX;mouse.y=e.clientY;if(state!=='play')return;
+  mouse.x=e.clientX;mouse.y=e.clientY;if(state!=='play'||paused)return;
   if(e.button===2){sel=null;touchAim=null;updHud(true);return}
   const w=s2w(e.clientX,e.clientY);
   if(sel){touchAim=null;doBuild(w)}
@@ -1402,14 +1666,14 @@ holdBtn($('rl'),()=>rotBtn=-1,()=>rotBtn=0);holdBtn($('rr'),()=>rotBtn=1,()=>rot
   const upd=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/48,y=(e.clientY-r.top-r.height/2)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;K.style.transform=`translate(${x*40}px,${y*40}px)`};
   J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);upd(e)});J.addEventListener('pointermove',e=>{if(e.pointerId===id)upd(e)});
   ['pointerup','pointercancel'].forEach(t=>J.addEventListener(t,()=>{id=null;joy.x=joy.y=0;K.style.transform=''}))}
-$('start').onclick=newGame;
+$('start').onclick=chooseClass;$('bt').onclick=()=>{if(state==='play'&&!paused)openTech()};
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 document.addEventListener('click',e=>{if(e.target.closest('.big,.rots button'))snd('click')});
 document.addEventListener('visibilitychange',()=>{if(A.X){if(document.hidden)A.X.ac.suspend();else audioRun()}});
 const sndUI=()=>{$('bm').classList.toggle('off',!A.on.m);$('bs').classList.toggle('off',!A.on.s);$('bm').setAttribute('aria-pressed',A.on.m);$('bs').setAttribute('aria-pressed',A.on.s)};
 const togM=()=>{A.on.m=!A.on.m;busGain();sndUI()},togS=()=>{A.on.s=!A.on.s;busGain();sndUI()};
 $('bm').onclick=togM;$('bs').onclick=togS;sndUI();
-addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS();if(e.code==='KeyP'&&state==='play')autoToggle()});
+addEventListener('keydown',e=>{if(e.code==='KeyM')togM();if(e.code==='KeyN')togS();if(e.code==='KeyP'&&state==='play')autoToggle();if(e.code==='KeyT'&&state==='play'&&!paused)openTech()});
 
 /* ---------- boot ---------- */
 /* only reallocate canvases when their size really changes: iOS fires resize often, and each reallocation costs memory */
