@@ -1213,13 +1213,14 @@ async function preAudio(){
 /* AudioWorklet mixer. iOS WebKit rarely collects garbage on the audio thread, so this mixer allocates
    nothing while running: a fixed voice pool in typed arrays, numeric buses, and one small Float64Array of
    commands per flush (op codes below) instead of message objects. */
-const WK=`const NV=40;
-class Mix extends AudioWorkletProcessor{
-constructor(){super();this.bd=[];this.bs=new Float64Array(1024);this.bc=new Float64Array(1024);this.bn=0;
+const CORE=`const NV=40;
+class Core{
+constructor(){this.bd=[];this.bs=new Float64Array(1024);this.bc=new Float64Array(1024);this.bn=0;
  this.g0=new Float64Array([1,0,.5,.9,.7]);this.g1=new Float64Array([1,0,.5,.9,.7]);this.g2=new Float64Array([.1,.1,.1,.05,.1]);
  this.vid=new Float64Array(NV);this.vb=new Int32Array(NV);this.vbus=new Int32Array(NV);this.vp=new Float64Array(NV);this.vg=new Float64Array(NV);this.vt=new Float64Array(NV);
  this.vc=new Float64Array(NV);this.vl=new Float64Array(NV);this.vr=new Float64Array(NV);this.vlp=new Uint8Array(NV);this.ve=new Uint8Array(NV);this.n=0;
- this.port.onmessage=e=>{const d=e.data;if(d&&d.k!=null){this.bd[d.k]=d.d;this.bs[d.k]=d.sr;this.bc[d.k]=d.sc;return}this.run(d)}}
+ }
+msg(d){if(d&&d.k!=null){this.bd[d.k]=d.d;this.bs[d.k]=d.sr;this.bc[d.k]=d.sc;return}this.run(d)}
 find(id){for(let j=0;j<this.n;j++)if(this.vid[j]===id)return j;return -1}
 kill(j){const m=--this.n;if(j!==m){this.vid[j]=this.vid[m];this.vb[j]=this.vb[m];this.vbus[j]=this.vbus[m];this.vp[j]=this.vp[m];this.vg[j]=this.vg[m];this.vt[j]=this.vt[m];this.vc[j]=this.vc[m];this.vl[j]=this.vl[m];this.vr[j]=this.vr[m];this.vlp[j]=this.vlp[m];this.ve[j]=this.ve[m]}}
 run(c){let i=0;const L=c.length;while(i<L){const op=c[i];
@@ -1242,15 +1243,25 @@ process(_,outs){const o=outs[0],L=o[0],R=o.length>1?o[1]:null,n=L.length,bt=n/sa
   if(G>1e-5){for(let i=0;i<n;i++){const q=p|0,f=p-q;let s=d[q];const q2=q+1<len?q+1:(lp?0:q);s+=(d[q2]-s)*f;L[i]+=s*gl;if(R)R[i]+=s*gr;p+=st;if(p>=len){if(lp)p-=len;else{done=true;break}}}}
   else{p+=st*n;if(p>=len){if(lp)p%=len;else done=true}}
   this.vp[j]=p;if(done)this.kill(j)}
- return true}}
+ return true}}`;
+const WK=CORE+`
+class Mix extends AudioWorkletProcessor{constructor(){super();this.m=new Core();this.port.onmessage=e=>this.m.msg(e.data)}process(i,o){return this.m.process(i,o)}}
 registerProcessor('mix',Mix);`;
+/* iPhone/iPad: WebKit's audio-worklet thread leaks memory at the rate audio is rendered and the page is killed after ~10 min,
+   so there the same mixer runs on the main thread (normal garbage collection) through a ScriptProcessorNode. */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function startMain(){const X=A.X,ac=X.ac;if(!ac.createScriptProcessor)return false;
+  try{const Core=new Function('sampleRate',CORE+';return Core')(ac.sampleRate),m=new Core(),sp=ac.createScriptProcessor(4096,1,2),outs=[[null,null]];
+    sp.onaudioprocess=e=>{const b=e.outputBuffer;outs[0][0]=b.getChannelData(0);outs[0][1]=b.getChannelData(1);m.process(null,outs)};
+    sp.connect(X.out);A.SP=sp;A.W={port:{postMessage:d=>m.msg(d)}};A.mode='sp';
+    wkPost(4,2,A.on.m?.5:0,.05,4,3,A.on.s?.9:0,.05,4,4,A.on.s?.7:0,.05);syncBufs();return true}catch(e){A.W=null;return false}}
 let VID=0,BID=0;const BUSI={musA:0,musB:1,mus:2,sfx:3,amb:4};
 /* commands: play 1,id,buf,bus,vol,pan,loop,fin,sync · gain 2,id,to,tc · stop 3,id,tc · bus 4,bus,to,tc · del 5,buf */
 function wkPost(...m){const q=A.wq||(A.wq=[]);for(let i=0;i<m.length;i++)q.push(m[i])}
 function wkFlush(){if(!A.W||!A.wq||!A.wq.length)return;const now=performance.now();if(now-(A.wqT||0)<45)return;A.wqT=now;
   const f=new Float64Array(A.wq);A.wq.length=0;A.W.port.postMessage(f,[f.buffer])}
 function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.ids=[];c.forEach((v,i)=>{const f=v.d;let pk=1e-6;for(let j=0;j<f.length;j++){const a=f[j]<0?-f[j]:f[j];if(a>pk)pk=a}const q=new Int16Array(f.length),m=32767/pk;for(let j=0;j<f.length;j++)q[j]=Math.round(f[j]*m);const id=++BID;c.ids.push(id);A.W.port.postMessage({k:id,d:q,sr:v.sr,sc:pk/32767},[q.buffer]);v.d=null})}}
-async function startWorklet(){const X=A.X,ac=X.ac;if(!ac.audioWorklet||!window.AudioWorkletNode)return;
+async function startWorklet(){const X=A.X,ac=X.ac;if(IOS&&startMain())return;if(!ac.audioWorklet||!window.AudioWorkletNode)return;
   try{let ok=false;for(const url of [URL.createObjectURL(new Blob([WK],{type:'application/javascript'})),'data:application/javascript;charset=utf-8,'+encodeURIComponent(WK)]){try{await ac.audioWorklet.addModule(url);ok=true;break}catch(e){}}
     if(!ok)throw new Error('worklet');
     const w=new AudioWorkletNode(ac,'mix',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});w.connect(X.out);A.W=w;A.mode='mix';
