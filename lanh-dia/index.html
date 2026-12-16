@@ -1210,45 +1210,57 @@ async function preAudio(){
 }
 /* playback. Preferred: one AudioWorklet mixer that holds every baked buffer and mixes voices itself, so during play
    no audio nodes are created and no AudioParam automation is queued (both made iPhone stall). Fallback: buffer nodes. */
-const WK=`class Mix extends AudioWorkletProcessor{
-constructor(){super();this.b={};this.v=[];this.bus={musA:[1,1,.1],musB:[0,0,.1],mus:[.5,.5,.1],sfx:[.9,.9,.05],amb:[.7,.7,.1]};this.port.onmessage=e=>{for(const m of e.data)this.msg(m)}}
-msg(d){
- if(d.t==='buf'){this.b[d.k]={d:d.d,sr:d.sr,sc:d.sc||1};return}
- if(d.t==='del'){delete this.b[d.k];return}
- if(d.t==='bus'){const g=this.bus[d.b];if(g){g[1]=d.to;g[2]=d.tc}return}
- if(d.t==='gain'||d.t==='stop'){for(const x of this.v)if(x.id===d.id){x.tg=d.t==='stop'?0:d.to;x.tc=d.tc;x.end=d.t==='stop'}return}
- if(d.t==='play'){const B=this.b[d.k];if(!B)return;let pos=(d.off||0)*B.sr;
-  if(d.sync!=null){const o=this.v.find(x=>x.id===d.sync);if(o)pos=o.pos*(B.d.length/o.B.d.length)}
-  if(this.v.length>=48){const i=this.v.findIndex(x=>!x.loop);this.v.splice(i>=0?i:0,1)}
-  const a=((d.pan||0)+1)*Math.PI/4;
-  this.v.push({id:d.id,B,pos:pos%B.d.length,loop:!!d.loop,bus:d.bus,l:Math.cos(a)*Math.SQRT2,r:Math.sin(a)*Math.SQRT2,g:d.fin?0:d.vol,tg:d.vol,tc:d.fin||.05,end:false})}}
-process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,bt=n/sampleRate;L.fill(0);if(R!==L)R.fill(0);
- for(const k in this.bus){const g=this.bus[k];g[0]+=(g[1]-g[0])*(1-Math.exp(-bt/Math.max(.005,g[2])))}
- const mus=this.bus.mus[0];
- for(let j=this.v.length-1;j>=0;j--){const x=this.v[j];x.g+=(x.tg-x.g)*(1-Math.exp(-bt/Math.max(.005,x.tc)));
-  if(x.end&&x.g<1e-4){this.v.splice(j,1);continue}
-  const bg=this.bus[x.bus]?this.bus[x.bus][0]*(x.bus==='musA'||x.bus==='musB'?mus:1):1,G=x.g*bg;
-  const d=x.B.d,len=d.length,st=x.B.sr/sampleRate,gl=G*x.l*x.B.sc,gr=G*x.r*x.B.sc;let p=x.pos,done=false;
-  if(G>1e-5){for(let i=0;i<n;i++){const k=p|0,f=p-k;let s=d[k];const k2=k+1<len?k+1:(x.loop?0:k);s+= (d[k2]-s)*f;L[i]+=s*gl;if(R!==L)R[i]+=s*gr;p+=st;if(p>=len){if(x.loop)p-=len;else{done=true;break}}}}
-  else{p+=st*n;if(p>=len){if(x.loop)p%=len;else done=true}}
-  x.pos=p;if(done)this.v.splice(j,1)}
+/* AudioWorklet mixer. iOS WebKit rarely collects garbage on the audio thread, so this mixer allocates
+   nothing while running: a fixed voice pool in typed arrays, numeric buses, and one small Float64Array of
+   commands per flush (op codes below) instead of message objects. */
+const WK=`const NV=40;
+class Mix extends AudioWorkletProcessor{
+constructor(){super();this.bd=[];this.bs=new Float64Array(1024);this.bc=new Float64Array(1024);this.bn=0;
+ this.g0=new Float64Array([1,0,.5,.9,.7]);this.g1=new Float64Array([1,0,.5,.9,.7]);this.g2=new Float64Array([.1,.1,.1,.05,.1]);
+ this.vid=new Float64Array(NV);this.vb=new Int32Array(NV);this.vbus=new Int32Array(NV);this.vp=new Float64Array(NV);this.vg=new Float64Array(NV);this.vt=new Float64Array(NV);
+ this.vc=new Float64Array(NV);this.vl=new Float64Array(NV);this.vr=new Float64Array(NV);this.vlp=new Uint8Array(NV);this.ve=new Uint8Array(NV);this.n=0;
+ this.port.onmessage=e=>{const d=e.data;if(d&&d.k!=null){this.bd[d.k]=d.d;this.bs[d.k]=d.sr;this.bc[d.k]=d.sc;return}this.run(d)}}
+find(id){for(let j=0;j<this.n;j++)if(this.vid[j]===id)return j;return -1}
+kill(j){const m=--this.n;if(j!==m){this.vid[j]=this.vid[m];this.vb[j]=this.vb[m];this.vbus[j]=this.vbus[m];this.vp[j]=this.vp[m];this.vg[j]=this.vg[m];this.vt[j]=this.vt[m];this.vc[j]=this.vc[m];this.vl[j]=this.vl[m];this.vr[j]=this.vr[m];this.vlp[j]=this.vlp[m];this.ve[j]=this.ve[m]}}
+run(c){let i=0;const L=c.length;while(i<L){const op=c[i];
+ if(op===1){const id=c[i+1],k=c[i+2],bus=c[i+3],vol=c[i+4],pan=c[i+5],loop=c[i+6],fin=c[i+7],sy=c[i+8];i+=9;const B=this.bd[k];if(!B)continue;
+  let pos=0;if(sy>0){const o=this.find(sy);if(o>=0){const ob=this.bd[this.vb[o]];if(ob)pos=this.vp[o]*(B.length/ob.length)}}
+  if(this.n>=NV){let r=-1;for(let j=0;j<this.n;j++)if(!this.vlp[j]){r=j;break}this.kill(r>=0?r:0)}
+  const j=this.n++,a=(pan+1)*Math.PI/4;this.vid[j]=id;this.vb[j]=k;this.vbus[j]=bus;this.vp[j]=pos%B.length;this.vlp[j]=loop;this.ve[j]=0;
+  this.vl[j]=Math.cos(a)*Math.SQRT2;this.vr[j]=Math.sin(a)*Math.SQRT2;this.vg[j]=fin>0?0:vol;this.vt[j]=vol;this.vc[j]=fin>0?fin:.05}
+ else if(op===2||op===3){const j=this.find(c[i+1]);if(j>=0){this.vt[j]=op===3?0:c[i+2];this.vc[j]=c[i+3];if(op===3)this.ve[j]=1}i+=4}
+ else if(op===4){const b=c[i+1];this.g1[b]=c[i+2];this.g2[b]=c[i+3];i+=4}
+ else if(op===5){const k=c[i+1];this.bd[k]=null;for(let j=this.n-1;j>=0;j--)if(this.vb[j]===k)this.kill(j);i+=2}
+ else break}}
+process(_,outs){const o=outs[0],L=o[0],R=o.length>1?o[1]:null,n=L.length,bt=n/sampleRate;L.fill(0);if(R)R.fill(0);
+ const g0=this.g0,g1=this.g1,g2=this.g2;for(let b=0;b<5;b++)g0[b]+=(g1[b]-g0[b])*(1-Math.exp(-bt/Math.max(.005,g2[b])));
+ const mus=g0[2];
+ for(let j=this.n-1;j>=0;j--){let g=this.vg[j];g+=(this.vt[j]-g)*(1-Math.exp(-bt/Math.max(.005,this.vc[j])));this.vg[j]=g;
+  if(this.ve[j]&&g<1e-4){this.kill(j);continue}
+  const bu=this.vbus[j],G=g*g0[bu]*(bu<2?mus:1),k=this.vb[j],d=this.bd[k];if(!d){this.kill(j);continue}
+  const len=d.length,st=this.bs[k]/sampleRate,sc=this.bc[k],gl=G*this.vl[j]*sc,gr=G*this.vr[j]*sc,lp=this.vlp[j];let p=this.vp[j],done=false;
+  if(G>1e-5){for(let i=0;i<n;i++){const q=p|0,f=p-q;let s=d[q];const q2=q+1<len?q+1:(lp?0:q);s+=(d[q2]-s)*f;L[i]+=s*gl;if(R)R[i]+=s*gr;p+=st;if(p>=len){if(lp)p-=len;else{done=true;break}}}}
+  else{p+=st*n;if(p>=len){if(lp)p%=len;else done=true}}
+  this.vp[j]=p;if(done)this.kill(j)}
  return true}}
 registerProcessor('mix',Mix);`;
-let VID=0;
-function wkPost(m){(A.wq||(A.wq=[])).push(m)}
-function wkFlush(){if(A.W&&A.wq&&A.wq.length){A.W.port.postMessage(A.wq);A.wq=[]}}
-function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.forEach((v,i)=>{const f=v.d;let pk=1e-6;for(let j=0;j<f.length;j++){const a=f[j]<0?-f[j]:f[j];if(a>pk)pk=a}const q=new Int16Array(f.length),m=32767/pk;for(let j=0;j<f.length;j++)q[j]=Math.round(f[j]*m);A.W.port.postMessage([{t:'buf',k:k+'#'+i,d:q,sr:v.sr,sc:pk/32767}],[q.buffer]);v.d=null})}}
+let VID=0,BID=0;const BUSI={musA:0,musB:1,mus:2,sfx:3,amb:4};
+/* commands: play 1,id,buf,bus,vol,pan,loop,fin,sync · gain 2,id,to,tc · stop 3,id,tc · bus 4,bus,to,tc · del 5,buf */
+function wkPost(...m){const q=A.wq||(A.wq=[]);for(let i=0;i<m.length;i++)q.push(m[i])}
+function wkFlush(){if(!A.W||!A.wq||!A.wq.length)return;const now=performance.now();if(now-(A.wqT||0)<45)return;A.wqT=now;
+  const f=new Float64Array(A.wq);A.wq.length=0;A.W.port.postMessage(f,[f.buffer])}
+function syncBufs(){if(!A.W)return;for(const k in BUF){const c=BUF[k];if(c.sent)continue;c.sent=true;c.ids=[];c.forEach((v,i)=>{const f=v.d;let pk=1e-6;for(let j=0;j<f.length;j++){const a=f[j]<0?-f[j]:f[j];if(a>pk)pk=a}const q=new Int16Array(f.length),m=32767/pk;for(let j=0;j<f.length;j++)q[j]=Math.round(f[j]*m);const id=++BID;c.ids.push(id);A.W.port.postMessage({k:id,d:q,sr:v.sr,sc:pk/32767},[q.buffer]);v.d=null})}}
 async function startWorklet(){const X=A.X,ac=X.ac;if(!ac.audioWorklet||!window.AudioWorkletNode)return;
   try{let ok=false;for(const url of [URL.createObjectURL(new Blob([WK],{type:'application/javascript'})),'data:application/javascript;charset=utf-8,'+encodeURIComponent(WK)]){try{await ac.audioWorklet.addModule(url);ok=true;break}catch(e){}}
     if(!ok)throw new Error('worklet');
     const w=new AudioWorkletNode(ac,'mix',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});w.connect(X.out);A.W=w;A.mode='mix';
-    wkPost({t:'bus',b:'mus',to:A.on.m?.5:0,tc:.05});wkPost({t:'bus',b:'sfx',to:A.on.s?.9:0,tc:.05});wkPost({t:'bus',b:'amb',to:A.on.s?.7:0,tc:.05});syncBufs()}
+    wkPost(4,2,A.on.m?.5:0,.05,4,3,A.on.s?.9:0,.05,4,4,A.on.s?.7:0,.05);syncBufs()}
   catch(e){A.mode='nodes'}}
 function getBuf(key){const X=A.X,c=BUF[key];if(!X||!c||!c.length||c.sent)return null;const v=c[Math.floor(Math.random()*c.length)];
   if(!v.b){v.b=X.ac.createBuffer(1,v.d.length,v.sr);v.b.getChannelData(0).set(v.d);v.d=null}return v.b}
 /* play(key,bus,vol,pan,{loop,fin,sync}) -> handle */
 function play(key,bus,vol,pan,o={}){const X=A.X,c=BUF[key];if(!X||!c)return null;
-  if(A.W){if(!c.sent)return null;const id=++VID;wkPost({t:'play',id,k:key+'#'+Math.floor(Math.random()*c.length),bus,vol,pan,loop:o.loop,fin:o.fin,sync:o.sync&&o.sync.id});return{id,vol}}
+  if(A.W){if(!c.sent||!c.ids)return null;const id=++VID;wkPost(1,id,c.ids[Math.floor(Math.random()*c.ids.length)],BUSI[bus]??3,vol,pan||0,o.loop?1:0,o.fin||0,o.sync&&o.sync.id||0);return{id,vol}}
   if(A.mode!=='nodes')return null;
   const b=getBuf(key);if(!b)return null;const ac=X.ac,when=ac.currentTime+.01;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=!!o.loop;g.gain.value=o.fin?0:vol;s.connect(g);let pn=null;
@@ -1257,10 +1269,10 @@ function play(key,bus,vol,pan,o={}){const X=A.X,c=BUF[key];if(!X||!c)return null
   let off=0;if(o.sync&&o.sync.t0!=null){const L=b.duration;off=((when-o.sync.t0)%L+L)%L}
   s.onended=()=>{s.disconnect();g.disconnect();if(pn)pn.disconnect()};s.start(when,off);return{s,g,t0:when-off,vol}}
 function hGain(h,to,tc){if(!h||Math.abs((h.cur??h.vol)-to)<.01)return;h.cur=to;
-  if(h.id)wkPost({t:'gain',id:h.id,to,tc});else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(to,t,tc)}}
-function hStop(h,tc){if(!h)return;if(h.id)wkPost({t:'stop',id:h.id,tc});else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,tc);h.s.stop(t+tc*6)}}
+  if(h.id)wkPost(2,h.id,to,tc);else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(to,t,tc)}}
+function hStop(h,tc){if(!h)return;if(h.id)wkPost(3,h.id,0,tc);else{const t=A.X.ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,tc);h.s.stop(t+tc*6)}}
 function busSet(b,to,tc){const X=A.X;if(!X||A.bus[b]===to)return;A.bus[b]=to;
-  if(A.W)wkPost({t:'bus',b,to,tc});else{const t=X.ac.currentTime;X[b].gain.cancelScheduledValues(t);X[b].gain.setTargetAtTime(to,t,tc)}}
+  if(A.W)wkPost(4,BUSI[b],to,tc);else{const t=X.ac.currentTime;X[b].gain.cancelScheduledValues(t);X[b].gain.setTargetAtTime(to,t,tc)}}
 function audioInit(){
   if(A.X){audioRun();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1302,7 +1314,7 @@ function musicTick(mood){
 function audioTick(dt){
   const X=A.X;if(!X||X.ac.state!=='running'||A.mode==='wait')return;const M_=A.mus;
   if(A.W)syncBufs();
-  if(A.W&&state!=='title'&&!A.freedTitle&&BUF.m_title&&BUF.m_title.sent&&(A.ftT=(A.ftT||0)+dt)>9){A.freedTitle=1;wkPost({t:'del',k:'m_title#0'})}
+  if(A.W&&state!=='title'&&!A.freedTitle&&BUF.m_title&&BUF.m_title.sent&&(A.ftT=(A.ftT||0)+dt)>9){A.freedTitle=1;wkPost(5,BUF.m_title.ids[0])}
   const mood=curMood();
   /* battle layer: fades in while enemies are near; stays up 8 s after the last nearby enemy */
   let hot=false;if(state==='play'&&phase==='night')for(const e of ens)if(Math.hypot(e.x-pl.x,e.y-pl.y)<220||Math.hypot(e.x-keep.x,e.y-keep.y)<190){hot=true;break}
