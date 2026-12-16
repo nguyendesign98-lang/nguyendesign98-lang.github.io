@@ -1020,13 +1020,16 @@ function mkNoise(ac){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=
 function mkVerb(ac,sec=2.6,dec=3.2){const l=Math.floor(ac.sampleRate*sec),b=ac.createBuffer(2,l,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<l;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/l,dec)*(i<ac.sampleRate*.01?i/(ac.sampleRate*.01):1)}return b}
 function mkGraph(ac){
   const X={ac};X.noise=mkNoise(ac);
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;
-  X.out=ac.createGain();X.out.gain.value=.85;X.out.connect(comp);comp.connect(ac.destination);
+  /* iPhone/iPad: no live compressor or convolver reverb (WebKit runs the convolver on extra background threads for the whole session).
+     Reverb is already baked into every pre-rendered sound there, and the mixer limits peaks itself. */
+  const LITE=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);X.lite=LITE;
+  X.out=ac.createGain();X.out.gain.value=.85;
+  if(LITE)X.out.connect(ac.destination);else{const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;X.out.connect(comp);comp.connect(ac.destination)}
   X.mus=ac.createGain();X.mus.gain.value=.5;X.mus.connect(X.out);
   X.musA=ac.createGain();X.musA.connect(X.mus);X.musB=ac.createGain();X.musB.gain.value=0;X.musB.connect(X.mus);
   X.sfx=ac.createGain();X.sfx.gain.value=.9;X.sfx.connect(X.out);
   X.amb=ac.createGain();X.amb.gain.value=.7;X.amb.connect(X.out);
-  const cvb=ac.createConvolver();cvb.buffer=mkVerb(ac);X.rev=ac.createGain();X.rev.gain.value=.45;X.rev.connect(cvb);cvb.connect(X.out);
+  X.rev=ac.createGain();X.rev.gain.value=.45;if(!LITE){const cvb=ac.createConvolver();cvb.buffer=mkVerb(ac);X.rev.connect(cvb);cvb.connect(X.out)}
   X.mrev=ac.createGain();X.mrev.gain.value=1;X.mrev.connect(X.rev);
   return X;
 }
@@ -1248,6 +1251,7 @@ process(_,outs){const o=outs[0],L=o[0],R=o.length>1?o[1]:null,n=L.length,bt=n/sa
   if(G>1e-5){for(let i=0;i<n;i++){const q=p|0,f=p-q;let s=d[q];const q2=q+1<len?q+1:(lp?0:q);s+=(d[q2]-s)*f;L[i]+=s*gl;if(R)R[i]+=s*gr;p+=st;if(p>=len){if(lp)p-=len;else{done=true;break}}}}
   else{p+=st*n;if(p>=len){if(lp)p%=len;else done=true}}
   this.vp[j]=p;if(done)this.kill(j)}
+ for(let i=0;i<n;i++){let a=L[i];if(a>.8||a<-.8)L[i]=a>0?.8+.2*Math.tanh((a-.8)*5):-.8-.2*Math.tanh((-a-.8)*5);if(R){a=R[i];if(a>.8||a<-.8)R[i]=a>0?.8+.2*Math.tanh((a-.8)*5):-.8-.2*Math.tanh((-a-.8)*5)}}
  return true}}`;
 const WK=CORE+`
 class Mix extends AudioWorkletProcessor{constructor(){super();this.m=new Core();this.port.onmessage=e=>this.m.msg(e.data)}process(i,o){return this.m.process(i,o)}}
@@ -1258,7 +1262,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 function startMain(){const X=A.X,ac=X.ac;if(!ac.createScriptProcessor)return false;
   try{const Core=new Function('sampleRate',CORE+';return Core')(ac.sampleRate),m=new Core(),sp=ac.createScriptProcessor(4096,1,2),outs=[[null,null]];
     sp.onaudioprocess=e=>{const b=e.outputBuffer;outs[0][0]=b.getChannelData(0);outs[0][1]=b.getChannelData(1);m.process(null,outs)};
-    X.out.disconnect();X.out.connect(ac.destination);sp.connect(X.out);A.SP=sp;A.W={port:{postMessage:d=>m.msg(d)}};A.mode='sp';
+    sp.connect(X.out);A.SP=sp;A.W={port:{postMessage:d=>m.msg(d)}};A.mode='sp';
     wkPost(4,2,A.on.m?.5:0,.05,4,3,A.on.s?.9:0,.05,4,4,A.on.s?.7:0,.05);syncBufs();return true}catch(e){A.W=null;return false}}
 let VID=0,BID=0;const BUSI={musA:0,musB:1,mus:2,sfx:3,amb:4};
 /* commands: play 1,id,buf,bus,vol,pan,loop,fin,sync · gain 2,id,to,tc · stop 3,id,tc · bus 4,bus,to,tc · del 5,buf */
