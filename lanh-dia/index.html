@@ -934,13 +934,14 @@ function autoBuild(){
       for(const k2 in d.cost)st[k2]-=d.cost[k2];const b=placeB(t,tx,ty);if(t==='wwall'||t==='swall')ev('wall');snd(t==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);return true}}
   return false}
 function autoTick(dt){
-  AU.act=false;if(!pl.alive){AU.path=[];return null}
+  AU.act=false;AU.dt=dt;if(!pl.alive){AU.path=[];return null}
   /* fight: enemies near the hero, or near the keep at night */
   let e=null,bd=1e9;for(const o of ens){const d=Math.hypot(o.x-pl.x,o.y-pl.y),k=Math.hypot(o.x-keep.x,o.y-keep.y);if((d<110||(phase==='night'&&k<200))&&d<bd){bd=d;e=o}}
   if(e){AU.mode='fight';AU.path=[];let n=0;for(const o of ens)if(Math.hypot(o.x-pl.x,o.y-pl.y)<58)n++;if(n>=3&&st.c>=2&&spellCd<=0)castSpell();
-    if(bd<e.r+14){AU.act=true;return null}const l=bd||1;return{x:(e.x-pl.x)/l,y:(e.y-pl.y)/l}}
+    if(bd<e.r+14){AU.act=true;return null}return autoGo(e.x,e.y,1,.5)}
   if(AU.mode==='fight')AU.mode='';
-  if(phase==='night'||phaseT<6&&phase==='day'){const gx=keep.x,gy=keep.y+2.3*TS,d=Math.hypot(gx-pl.x,gy-pl.y);AU.path=[];AU.mode='';if(d<10)return null;return{x:(gx-pl.x)/d,y:(gy-pl.y)/d}}
+  if(phase==='night'||phaseT<6&&phase==='day'){const gx=keep.x,gy=keep.y+2.3*TS;AU.mode='';if(Math.hypot(gx-pl.x,gy-pl.y)<10){AU.path=[];return null}return autoGo(gx,gy,1,2)}
+  if(AU.go){AU.go=0;AU.path=[];AU.tgt=null;AU.mode=''}
   if((AU.buildT-=dt)<=0){AU.buildT=4;autoBuild()}
   /* stuck: re-plan */
   if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5){if((AU.stuck+=dt)>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
@@ -955,6 +956,14 @@ function autoTick(dt){
     if(r){AU.tgt=r.g}else{AU.mode='';return null}
   }
   return autoStep()}
+/* walk to a point along a real path (around trees, rocks and walls), re-planned every `every` s, when the target moves to another tile, or when stuck */
+function autoGo(x,y,near,every){AU.go=1;const d=Math.hypot(x-pl.x,y-pl.y),tx=Math.floor(x/TS),ty=Math.floor(y/TS),gi=idx(clamp(tx,0,MW-1),clamp(ty,0,MW-1));
+  if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.3)AU.stuck+=AU.dt;else AU.stuck=0;AU.lx=pl.x;AU.ly=pl.y;
+  if(d<20&&AU.stuck<.4){AU.path=[];return{x:(x-pl.x)/(d||1),y:(y-pl.y)/(d||1)}}
+  if(AU.gi!==gi||!AU.path.length||(AU.goT-=AU.dt)<=0||AU.stuck>.6){AU.gi=gi;AU.goT=every;AU.stuck=0;
+    const r=autoPath(i=>Math.abs(i%MW-tx)+Math.abs(((i/MW)|0)-ty)<=near?1:null,7000);
+    if(!r){const l=d||1;return{x:(x-pl.x)/l,y:(y-pl.y)/l}}}
+  return autoStep()||{x:(x-pl.x)/(d||1),y:(y-pl.y)/(d||1)}}
 function autoStep(){if(!AU.path.length)return null;const c=tileC(AU.path[0]),dx=c.x-pl.x,dy=c.y-pl.y,l=Math.hypot(dx,dy);if(l<3){AU.path.shift();return AU.path.length?autoStep():null}return{x:dx/l,y:dy/l}}
 /* keep testing across game over and victory */
 setInterval(()=>{if(!AU.on)return;if(state==='over'){if((AU.endT+=1)>=6){AU.endT=0;newGame();toast('Chơi tự động: bắt đầu ván mới','good','auto')}}else if(state==='win'){if((AU.endT+=1)>=4){AU.endT=0;endless=true;state='play';$('ov').classList.add('hide')}}else AU.endT=0},1000);
