@@ -636,7 +636,7 @@ function hitEnemy(e,d,src){e.hp-=d;if(src===pl&&PK.ls)pl.hp=Math.min(pl.max,pl.h
     if(e.t==='boss'){boss=null;ev('boss');ldsBuff+=15;gain('s',30,e.x,e.y);gain('w',30,e.x,e.y+4);gain('c',12,e.x,e.y+8);shake=.5;toast('Chúa Quỷ đã gục ngã!','good','boss')}burst(e.x,e.y,8,e.t==='skel'?'#e9e2cc':e.t==='brute'?'#6f8c3a':e.t==='boss'?'#8a4fa0':e.t==='ghost'?'#cfe4ff':'#7c7e86',e.t==='boss'?40:16,e.t==='boss'?80:50,.9,1.6);
     if(e.t==='brute'){gain('s',4,e.x,e.y);if(Math.random()<.35)gain('c',1,e.x,e.y+4)}else if(e.t==='wolf')gain('f',2,e.x,e.y);else if(e.t==='ghost')gain('c',1,e.x,e.y)}}
 function hurtPlayer(d){if(!pl.alive)return;pl.hp-=d*(cls==='knight'?.8:1);snd('hurt');pl.hurt=.25;shake=Math.max(shake,.25);burst(pl.x,pl.y,8,'#c8372d',5,30);
-  if(pl.hp<=0){snd('die');pl.alive=false;pl.rt=6;st.w=Math.floor(st.w/2);st.s=Math.floor(st.s/2);burst(pl.x,pl.y,6,'#c8372d',20,50,1,1.6);toast('Bạn gục ngã! Mất một nửa gỗ và đá. Hồi sinh tại thành trì…','bad','death')}}
+  if(pl.hp<=0){snd('die');pl.alive=false;pl.rt=8;ldsBuff-=5;burst(pl.x,pl.y,6,'#c8372d',20,50,1,1.6);toast('Anh hùng gục ngã! Dân làng hoang mang. Hồi sinh tại thành trì sau 8 giây…','bad','death')}}
 function hurtB(b,d){b.hp-=d;snd(b.t==='swall'||b.t==='tower'||b.t==='keep'?'bHitStone':'bHitWood',b.x,b.y);if(b.t==='keep'){if(b.hp<b.max*.35)snd('alarm');if(time-(CNT.kh||-99)>25){CNT.kh=time;toast('Thành trì đang bị tấn công!','bad','keephit')}}b.fl=.12;burst(b.x+(Math.random()-.5)*b.sz*12,b.y+(Math.random()-.5)*b.sz*12,8,'#8e9096',3,25);
   if(b.hp<=0){if(b.t==='keep'){b.hp=0;gameOver();return}snd('bBreak',b.x,b.y);burst(b.x,b.y,8,'#a9763f',20,50,.9,1.8);removeB(b);ldsBuff-=1.5;countToast('lost',BT[b.t].n+' đã bị phá hủy',n=>n+' công trình đã bị phá hủy','bad')}}
 
@@ -835,7 +835,7 @@ function update(dt){
     pl.hun-=dt*.62;
     if(pl.hun<=70&&st.f>0){snd('eat',pl.x,pl.y,.8);st.f--;pl.hun=Math.min(100,pl.hun+14)}
     if(pl.hun<=0){pl.hun=0;snd('starve');pl.hp-=2*dt;if(pl.hp<=0)hurtPlayer(1)}
-    else if(pl.hun>40)pl.hp=Math.min(pl.max,pl.hp+.7*dt*(1+(PK.reg||0)));
+    else if(pl.hun>40)pl.hp=Math.min(pl.max,pl.hp+(.7+(keep&&Math.hypot(pl.x-keep.x,pl.y-keep.y)<44?1.8:0))*dt*(1+(PK.reg||0)));
   }
   us('ng');
   // buildings
@@ -986,38 +986,103 @@ function autoToggle(){AU.on=!AU.on;AU.path=[];AU.tgt=null;AU.mode='';const b=$('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>AU.lock=l).catch(()=>{})});
 const tileC=i=>({x:(i%MW+.5)*TS,y:(((i/MW)|0)+.5)*TS});
 function autoPath(goal,n){const r=bfs(pl.x,pl.y,goal,n||5200);AU.path=r?r.path:[];return r}
-function autoBuild(){
-  const pop=vils.length+guards.length,cnt=t=>blds.filter(b=>b.t===t).length,list=[];
-  if(st.f<12+pop*2&&cnt('farm')<3+day)list.push('farm');
-  if(cnt('house')<Math.min(10,2+day*1.5))list.push('house');
-  if(cnt('fire')<Math.min(4,1+day))list.push('fire');
-  if(cnt('tower')<2+day)list.push('tower');
-  if(day>=2&&cnt('barracks')<Math.min(3,day-1))list.push('barracks');
-  if(cnt('mine')<3)list.push('mine');
-  if(day>=2&&cnt('forge')<1)list.push('forge');
-  if(day>=4&&cnt('academy')<1)list.push('academy');
-  if(day>=3&&cnt('tavern')<Math.min(3,1+Math.floor(day/5))&&lds<72)list.push('tavern');
-  if(st.c>=4&&cnt('mage')<2+Math.floor(day/2))list.push('mage');
-  if(cnt('wwall')+cnt('swall')<day*6)list.push(st.s>st.w?'swall':'wwall');
-  for(const t of list){const d=BT[t];if(!afford(d.cost))continue;
-    for(let k=0;k<60;k++){let tx,ty;
-      if(t==='mine'){const i=Math.floor(Math.random()*MW*MW);if(!ore[i]||!seen[i])continue;tx=i%MW;ty=(i/MW)|0}
-      else{const a=Math.random()*TAU,rd=t==='wwall'||t==='swall'?8+Math.random()*1.5:3+Math.random()*7;tx=Math.floor(MC+Math.cos(a)*rd);ty=Math.floor(MC+Math.sin(a)*rd)}
-      if(!canPlace(t,tx,ty))continue;
-      for(const k2 in d.cost)st[k2]-=d.cost[k2];const b=placeB(t,tx,ty);if(t==='wwall'||t==='swall')ev('wall');snd(t==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);return true}}
+/* ---- town plan for auto-play: a square wall ring with four gates and towers, wide avenues from the gates to the keep,
+   2x2 plots on a street grid (one free tile between plots), campfires on the plaza, farm fields outside the wall ---- */
+const TP=(()=>{const C=48,R=12,cheb=(x,y)=>Math.max(Math.abs(x-C),Math.abs(y-C));
+  const gates=[[C,C-R],[C,C+R],[C-R,C],[C+R,C]],towers=[];
+  for(const sx of[-1,1])for(const sy of[-1,1])towers.push([C+sx*R,C+sy*R]);
+  for(const o of[-5,5]){towers.push([C+o,C-R],[C+o,C+R],[C-R,C+o],[C+R,C+o])}
+  const key=([x,y])=>x+','+y,special=new Set(gates.concat(towers).map(key)),walls=[];
+  for(let y=C-R;y<=C+R;y++)for(let x=C-R;x<=C+R;x++)if(cheb(x,y)===R&&!special.has(x+','+y))walls.push([x,y]);
+  const gd=([x,y])=>Math.min(...gates.map(g=>Math.abs(g[0]-x)+Math.abs(g[1]-y)));walls.sort((a,b)=>gd(a)-gd(b));
+  const O=[-10,-7,-4,3,6,9],plots=[];for(const ox of O)for(const oy of O)plots.push([C+ox,C+oy]);
+  const dC=([x,y])=>Math.hypot(x+1-C-.5,y+1-C-.5);plots.sort((a,b)=>dC(a)-dC(b));
+  const F=[-18,-15,-10,-7,-4,3,6,9,14,17],fields=[];
+  for(const ox of F)for(const oy of F){const x=C+ox,y=C+oy;if(cheb(x,y)<=R&&cheb(x+1,y+1)<=R)continue;if(x+1>=C-2&&x<=C+2||y+1>=C-2&&y<=C+2)continue;fields.push([x,y])}
+  fields.sort((a,b)=>dC(a)-dC(b));
+  const fires=[[C-2,C-2],[C+2,C-2],[C-2,C+2],[C+2,C+2],[C-2,C-8],[C+2,C+8],[C-8,C+2],[C+8,C-2]];
+  const mages=[[C-2,C-10],[C+2,C-10],[C-2,C+10],[C+2,C+10],[C-10,C-2],[C-10,C+2],[C+10,C-2],[C+10,C+2]];
+  return{C,R,gates,towers,walls,plots,fields,fires,mages,inTown:(x,y,m)=>cheb(x,y)<=R+(m||0),isWall:(x,y)=>cheb(x,y)===R}})();
+const cntT=t=>{let n=0;for(const b of blds)if(b.t===t)n++;return n};
+function planPlace(t,list){const d=BT[t];if(!afford(d.cost))return false;
+  for(const[tx,ty]of list){if(!canPlace(t,tx,ty))continue;for(const k in d.cost)st[k]-=d.cost[k];const b=placeB(t,tx,ty);
+    if(t==='wwall'||t==='swall')ev('wall');snd(t==='fire'?'ignite':'build',b.x,b.y);burst(b.x,b.y,4,'#c9b48a',14,40);return true}
   return false}
+function autoBuild(){let n=0;while(n<5&&autoBuild1())n++;return n>0}
+function autoBuild1(){
+  const pop=vils.length+guards.length,walls=cntT('wwall')+cntT('swall'),want=[];
+  if(st.f<12+pop*2&&cntT('farm')<3+day)want.push('farm');
+  if(cntT('house')<Math.min(12,2+day*1.5))want.push('house');
+  if(cntT('fire')<Math.min(8,2+day))want.push('fire');
+  if(cntT('tower')<Math.min(TP.towers.length,2+day*2))want.push('tower');
+  if(walls>=6&&cntT('gate')<4)want.push('gate');
+  if(day>=2&&cntT('barracks')<Math.min(3,day-1))want.push('barracks');
+  if(cntT('mine')<3)want.push('mine');
+  if(day>=2&&cntT('forge')<1)want.push('forge');
+  if(day>=4&&cntT('academy')<1)want.push('academy');
+  if(day>=3&&cntT('tavern')<Math.min(3,1+Math.floor(day/5))&&lds<72)want.push('tavern');
+  if(st.c>=4&&cntT('mage')<Math.min(8,2+Math.floor(day/2)))want.push('mage');
+  if(walls<day*22)want.push('wall');
+  for(const t of want){let ok=false;
+    if(t==='farm')ok=planPlace('farm',TP.fields)||planPlace('farm',TP.plots.slice().reverse());
+    else if(t==='tower')ok=planPlace('tower',TP.towers);
+    else if(t==='gate')ok=planPlace('gate',TP.gates);
+    else if(t==='fire')ok=planPlace('fire',TP.fires);
+    else if(t==='mage')ok=planPlace('mage',TP.mages);
+    else if(t==='wall')ok=planPlace(st.s>=20&&st.s>st.w*.8?'swall':'wwall',TP.walls)||planPlace('wwall',TP.walls);
+    else if(t==='mine'){if(!afford(BT.mine.cost))continue;const L=[];for(let k=0;k<80&&L.length<8;k++){const i=Math.floor(Math.random()*MW*MW);if(!ore[i]||!seen[i])continue;const x=i%MW,y=(i/MW)|0;if(TP.inTown(x,y,2)||TP.inTown(x+1,y+1,2))continue;L.push([x,y])}ok=planPlace('mine',L)}
+    else ok=planPlace(t,TP.plots);
+    if(ok)return true}
+  /* stone to spare: rebuild wooden ring walls in stone, one at a time */
+  if(st.s>=45&&st.s>st.w*.6&&phase==='day'){for(const b of blds)if(b.t==='wwall'&&TP.isWall(b.tx,b.ty)&&b.hp>=b.max*.5){removeB(b);st.s-=BT.swall.cost.s;placeB('swall',b.tx,b.ty);snd('build',b.x,b.y);return true}}
+  return false}
+
+/* ---- auto-play combat: retreat to heal when hurt, kite as a ranger, dodge bombers, spells when crowded or in trouble ---- */
+const RETREAT={knight:.3,ranger:.4,mage:.45};
+function freeDir(vx,vy){const a0=Math.atan2(vy,vx);for(const da of[0,.6,-.6,1.2,-1.2,1.8,-1.8]){const a=a0+da,x=Math.cos(a),y=Math.sin(a);if(!blocked(pl.x+x*10,pl.y+y*10,pl.r))return{x,y}}return null}
+/* the campfire (or the keep's door) with the fewest monsters around it, nearer ones first */
+function safeSpot(){let s={x:keep.x,y:keep.y+2.3*TS},bs=1e9;
+  const score=(x,y)=>{let n=0;for(const o of ens)if(Math.abs(o.x-x)<70&&Math.abs(o.y-y)<70)n++;return Math.hypot(x-pl.x,y-pl.y)+n*60};
+  bs=score(s.x,s.y);for(const b of blds)if(b.t==='fire'&&TP.inTown(b.tx,b.ty)){const v=score(b.x,b.y+TS*.9);if(v<bs){bs=v;s={x:b.x,y:b.y+TS*.9}}}
+  return s}
+function autoFight(){
+  const night=phase==='night',hpR=pl.hp/pl.max;let e=null,bd=1e9,thr=0,sap=null,sd=1e9,crowd=0;
+  for(const o of ens){const d=Math.hypot(o.x-pl.x,o.y-pl.y);
+    if(d<75)thr+=ET[o.t].dmg/ET[o.t].rate;if(d<55)crowd++;
+    if(o.t==='sapper'&&d<sd){sd=d;sap=o}
+    if((night?Math.hypot(o.x-keep.x,o.y-keep.y)<(TP.R+2)*TS||d<40:d<110)&&d<bd){bd=d;e=o}}
+  if(!e){AU.flee=false;return undefined}
+  AU.mode='fight';
+  /* how long the hero would last standing here: flee early, come back only when healed */
+  const ttd=pl.hp/Math.max(1,thr*(cls==='knight'?.8:1));
+  if(hpR<RETREAT[cls]||ttd<3&&hpR<.75)AU.flee=true;else if(hpR>.72)AU.flee=false;
+  if(st.c>=spellCost()&&spellCd<=0&&(crowd>=3||crowd>=1&&(AU.flee||cls==='mage')||e.t==='boss'&&bd<55||e.t==='brute'&&bd<45))castSpell();
+  const shoot=cls==='ranger'&&bd<95;if(shoot)AU.act=true;
+  if(AU.flee){const s=safeSpot(),ds=Math.hypot(s.x-pl.x,s.y-pl.y);
+    if(ds<16){if(bd<e.r+14)AU.act=true;AU.path=[];return null}
+    if(bd<e.r+10&&AU.stuck>.5){AU.act=true;return null}
+    return autoGo(s.x,s.y,0,.6)}
+  const away=(o,k)=>{let vx=pl.x-o.x,vy=pl.y-o.y,l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;const hx=keep.x-pl.x,hy2=keep.y-pl.y,hl=Math.hypot(hx,hy2)||1;vx+=hx/hl*k;vy+=hy2/hl*k;AU.path=[];return freeDir(vx,vy)};
+  /* bombers blow up on contact: melee heroes step back and let towers and guards take them */
+  if(sap&&sd<42&&cls!=='ranger'){const v=away(sap,.3);if(v)return v}
+  /* ranged play: hold 50-90 px, back off when they close in */
+  if(cls==='ranger'||cls==='mage'&&spellCd>1&&hpR<.6){
+    if(bd<48){const v=away(e,.45);if(v)return v;if(bd<e.r+14)AU.act=true;return null}
+    if(cls==='ranger'&&bd<88){AU.path=[];return null}}
+  if(bd<e.r+14){AU.act=true;AU.path=[];return null}
+  /* at night stay near the walls: let far-off monsters come to the towers */
+  if(night&&Math.hypot(e.x-keep.x,e.y-keep.y)>(TP.R+3)*TS){const s=safeSpot();return Math.hypot(s.x-pl.x,s.y-pl.y)<16?null:autoGo(s.x,s.y,1,1)}
+  return autoGo(e.x,e.y,1,.5)}
 function autoTick(dt){
   AU.act=false;AU.dt=dt;if(!pl.alive){AU.path=[];return null}
   /* fight: enemies near the hero, or near the keep at night */
-  let e=null,bd=1e9;for(const o of ens){const d=Math.hypot(o.x-pl.x,o.y-pl.y),k=Math.hypot(o.x-keep.x,o.y-keep.y);if((d<110||(phase==='night'&&k<200))&&d<bd){bd=d;e=o}}
-  if(e){AU.mode='fight';AU.path=[];let n=0;for(const o of ens)if(Math.hypot(o.x-pl.x,o.y-pl.y)<58)n++;if(n>=3&&st.c>=spellCost()&&spellCd<=0)castSpell();
-    if(bd<e.r+14||cls==='ranger'&&bd<92){AU.act=true;return null}return autoGo(e.x,e.y,1,.5)}
+  {const fv=autoFight();if(fv!==undefined)return fv}
   if(AU.mode==='fight')AU.mode='';
   if(phase==='night'||phaseT<6&&phase==='day'){const gx=keep.x,gy=keep.y+2.3*TS;AU.mode='';if(Math.hypot(gx-pl.x,gy-pl.y)<10){AU.path=[];return null}return autoGo(gx,gy,1,2)}
-  if(AU.mode==='lair'){const L=AU.lair;if(!L||!lairs.includes(L)||pl.hp<pl.max*.35){AU.mode='';AU.lair=null;AU.path=[]}else{const d=Math.hypot(L.x-pl.x,L.y-pl.y);if(d<20){pl.yaw=Math.atan2(L.y-pl.y,L.x-pl.x);AU.act=true;AU.path=[];return null}return autoGo(L.x,L.y,1,1.5)}}
+  if(AU.mode==='lair'){const L=AU.lair;if(!L||!lairs.includes(L)||pl.hp<pl.max*.5){AU.mode='';AU.lair=null;AU.path=[]}else{const d=Math.hypot(L.x-pl.x,L.y-pl.y);if(d<20){pl.yaw=Math.atan2(L.y-pl.y,L.x-pl.x);AU.act=true;AU.path=[];return null}return autoGo(L.x,L.y,1,1.5)}}
   if(AU.go){AU.go=0;AU.path=[];AU.tgt=null;AU.mode=''}
   if((AU.techT=(AU.techT??10)-dt)<=0){AU.techT=10;autoTech()}
-  if((AU.buildT-=dt)<=0){AU.buildT=4;autoBuild()}
+  if((AU.buildT-=dt)<=0){AU.buildT=3;autoBuild()}
   /* stuck: re-plan */
   if(AU.path.length){if(Math.hypot(pl.x-AU.lx,pl.y-AU.ly)<.5){if((AU.stuck+=dt)>1.5){AU.path=[];AU.mode='';AU.stuck=0}}else AU.stuck=0}AU.lx=pl.x;AU.ly=pl.y;
   if(!AU.path.length&&AU.mode==='gather'&&AU.tgt&&res.includes(AU.tgt)&&!(AU.tgt.t==='bush'&&AU.tgt.ber<=0)){const r=AU.tgt,d=Math.hypot(r.x-pl.x,r.y-pl.y);if(d<20){pl.yaw=Math.atan2(r.y-pl.y,r.x-pl.x);AU.act=true;return null}return{x:(r.x-pl.x)/d,y:(r.y-pl.y)/d}}
@@ -1027,6 +1092,7 @@ function autoTick(dt){
     if((AU.expT-=dt)<=0){AU.expT=35+Math.random()*25;AU.mode='explore';if(autoPath(i=>{if(!seen[i]||Math.random()>.12)return null;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!seen[j])return 1}return null}))return autoStep()}
     if(chest&&Math.random()<.3){const ci=idx(chest.tx,chest.ty);AU.mode='chest';if(autoPath(i=>i===ci?1:null,9000))return autoStep()}
     const want=st.f<8?'f':st.s*1.5<st.w?'s':'w';AU.mode='gather';
+    if(want!=='f'&&Math.random()<.5){const r=autoPath(i=>{const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){const q=inMap(x+dx,y+dy)&&resAt[idx(x+dx,y+dy)];if(q&&q.t!=='bush'&&seen[idx(q.tx,q.ty)]&&TP.inTown(q.tx,q.ty,1))return q}return null},3000);if(r){AU.tgt=r.g;return autoStep()}}
     const ok=r=>r&&seen[idx(r.tx,r.ty)]&&(want==='w'?r.t==='pine'||r.t==='oak':want==='s'?r.t==='rock':r.t==='bush'&&r.ber>0);
     const r=autoPath(i=>{const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of N4){if(!inMap(x+dx,y+dy))continue;const q=resAt[idx(x+dx,y+dy)];if(ok(q))return q}return null});
     if(r){AU.tgt=r.g}else{AU.mode='';return null}
