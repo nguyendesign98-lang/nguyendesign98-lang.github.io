@@ -118,6 +118,41 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
 .mb small{color:var(--mut);font-size:15px;font-weight:500;line-height:1.2}.mb:hover:not(:disabled){border-color:#8fa874;background:#223019}.mb:disabled{cursor:default;color:#7d7a6c;border-color:#323b2a;background:#151b11}.mb:disabled small{color:#6a6a5c}.mb.own{border-color:#5f8f48;opacity:.7}
 .rots button.wide{width:auto;flex:1;min-width:100%;font-size:16px}.md{background:#6fcf5a}
 @media(max-width:640px){#modal h3{font-size:22px}#modal p{font-size:15px}.mb{font-size:17px;padding:5px 8px}.mb small{font-size:14px}}
+
+/* ---- skin: gold-trimmed fantasy HUD ---- */
+.panel{background:linear-gradient(180deg,rgba(40,35,22,.93),rgba(19,17,11,.93));border:2px solid #c9a24a;border-radius:9px;box-shadow:0 0 0 2px #2a1b08,inset 0 0 0 1px rgba(255,232,160,.22),inset 0 2px 0 rgba(255,240,190,.12),0 4px 8px rgba(0,0,0,.45)}
+#ph{color:#fff6dc;text-shadow:0 2px 0 #000}
+.bar{background:#100d07;border:1px solid #000;border-radius:6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.bar i{border-radius:5px}
+.hp{background:linear-gradient(#ff8a78,#e53a2c 50%,#b4231a)}.hu{background:linear-gradient(#ffd070,#f39a24 50%,#c76d10)}
+.ke{background:linear-gradient(#8fb6ff,#3f72e6 50%,#2a4fb0)}.md{background:linear-gradient(#a8f07c,#45bf2c 50%,#2c8a1c)}.xp{background:linear-gradient(#a8f07c,#45bf2c 50%,#2c8a1c)}
+.sky i{background:linear-gradient(#fff29a,#f0c93a 55%,#c69a1c)}.sky.n i{background:linear-gradient(#b8c6ff,#6f82d8)}.sky.bm i{background:linear-gradient(#ff8a78,#c8281c)}
+.st{color:#efe2bd;text-shadow:0 1px 0 #000}
+#res b{color:#fff6dc;text-shadow:0 2px 0 #000}
+#mini{position:relative;background:radial-gradient(circle,#1a160d 60%,#3a2c12);border:3px solid #d9b24e;box-shadow:0 0 0 2px #2a1b08,inset 0 0 0 3px #6b4f1c,inset 0 0 0 5px #e7c76a,0 4px 8px rgba(0,0,0,.5)}
+#mini::before{content:'';position:absolute;left:50%;top:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:9px solid #f3d36e;border-top:0;filter:drop-shadow(0 1px 0 #2a1b08)}
+#mini::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;width:8px;height:8px;background:#e7c76a;transform:rotate(45deg);box-shadow:0 0 0 1px #2a1b08}
+.rots button,#act{color:#f6e8c4;text-shadow:0 1px 0 #000;background:linear-gradient(180deg,#3a3220,#1a170e);border:2px solid #c9a24a;border-radius:8px;box-shadow:0 0 0 1px #2a1b08,inset 0 1px 0 rgba(255,240,190,.25),0 3px 5px rgba(0,0,0,.45)}
+.rots button:active,#act:active{background:linear-gradient(180deg,#2a2416,#4a3f24)}
+.rots button.auto{opacity:.85}.rots button.auto.on{background:linear-gradient(180deg,#3f7a2e,#21461a);border-color:#ffe08a;color:#f4ffe6}
+.rots button svg{vertical-align:-3px;margin-right:5px;flex:none}
+.rots.snd button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px}.rots.snd button svg{margin:0}
+.rots button.wide,.rots button.auto{display:inline-flex;align-items:center;justify-content:center}
+#quest{border-radius:999px;padding:4px 16px;color:#efe2bd}#quest b{color:#ffd86a}
+.slot{background:linear-gradient(180deg,#2c2718,#16140c);border:2px solid #7d6430;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,240,190,.14)}
+.slot .k{color:#e7cf8f}.slot .c{color:#d9cba4}
+.slot.on{border-color:#ffd86a;background:linear-gradient(180deg,#4a3a18,#241a0c);box-shadow:0 0 8px rgba(255,210,90,.6),inset 0 1px 0 rgba(255,240,190,.3)}
+.slot:hover{border-color:#d9b24e}
+#bar{padding:6px}
+#joy{background:radial-gradient(circle,rgba(30,26,16,.35) 55%,rgba(20,17,10,.7));border:3px solid #d9b24e;box-shadow:0 0 0 2px #2a1b08,inset 0 0 0 2px rgba(255,232,160,.35),0 4px 8px rgba(0,0,0,.45)}
+#joy::before{content:'';position:absolute;inset:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23f3dfa6' stroke='%232a1b08' stroke-width='1.5'%3E%3Cpath d='M50 6l8 10H42z'/%3E%3Cpath d='M50 94l8-10H42z'/%3E%3Cpath d='M6 50l10-8v16z'/%3E%3Cpath d='M94 50l-10-8v16z'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none}
+#joy i{background:radial-gradient(circle at 40% 35%,#e9d6a4,#b49a62 60%,#7d6838);border:3px solid #2a1b08;box-shadow:0 0 0 2px #d9b24e,0 3px 6px rgba(0,0,0,.5)}
+#act{border-radius:50%;border:3px solid #d9b24e;background:radial-gradient(circle at 50% 35%,#3d3522,#17140c 70%);box-shadow:0 0 0 2px #2a1b08,inset 0 0 0 3px #5a4518,0 5px 10px rgba(0,0,0,.55);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#ffe7a8;font-weight:700}
+#act svg{width:40%;height:auto}
+#spell{border:3px solid #d9b24e;background:radial-gradient(circle at 50% 35%,#6e3cb0,#36195e 75%);box-shadow:0 0 0 2px #2a1b08,0 0 10px rgba(170,100,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.95;text-shadow:0 1px 0 #000}
+#spell svg{width:34%;height:auto;margin-bottom:1px}
+@media (pointer:coarse){#act{display:flex}}
+@media(max-width:640px){.rots.snd button{height:42px;font-size:14px}#act{font-size:18px;bottom:146px}#joy{bottom:142px}#spell{width:62px;height:62px;font-size:14px;right:100px;bottom:216px}.rots button.wide,.rots button.auto{height:32px}}
 </style>
 </head>
 <body>
@@ -144,17 +179,17 @@ kbd{font:600 15px 'Handjet',sans-serif;background:#2a3322;border:1px solid #4a5a
     <div id="tr">
       <div class="panel" id="mini"><canvas id="mm" width="240" height="240"></canvas></div>
       <div class="rots"><button id="rl" aria-label="Xoay trái">⟲</button><button id="rr" aria-label="Xoay phải">⟳</button></div>
-      <div class="rots snd"><button id="bm" title="Nhạc (M)">Nhạc</button><button id="bs" title="Hiệu ứng âm thanh (N)">Tiếng</button></div>
-      <div class="rots"><button id="ba" class="auto" title="Chơi tự động (P)" aria-pressed="false">Tự động</button></div>
-      <div class="rots"><button id="bt" class="wide" title="Công nghệ, trang bị, chợ, nghi lễ (T)">Quản lý</button></div>
+      <div class="rots snd"><button id="bm" title="Nhạc (M)"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 2h8v9.5a2 2 0 1 1-1.5-2V5H7.5v8.5A2 2 0 1 1 6 11.5z" fill="#f3dfa6"/></svg>Nhạc</button><button id="bs" title="Hiệu ứng âm thanh (N)"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#f3dfa6"/><path d="M11 5c1.5 1.5 1.5 4.5 0 6M13 3c2.5 2.5 2.5 7.5 0 10" stroke="#f3dfa6" stroke-width="1.5" fill="none"/></svg>Tiếng</button></div>
+      <div class="rots"><button id="ba" class="auto" title="Chơi tự động (P)" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2l.5 2 1.6.7 1.8-1.1 1.4 1.4-1.1 1.8.7 1.6 2 .5v2l-2 .5-.7 1.6 1.1 1.8-1.4 1.4-1.8-1.1-1.6.7L9 15H7l-.5-2-1.6-.7-1.8 1.1-1.4-1.4 1.1-1.8L2.1 8.6 0 9V7l2-.5.7-1.6-1.1-1.8 1.4-1.4 1.8 1.1L6.5 3z" fill="#e7cf8f"/><circle cx="8" cy="8" r="2.4" fill="#2a2416"/></svg>Tự động</button></div>
+      <div class="rots"><button id="bt" class="wide" title="Công nghệ, trang bị, chợ, nghi lễ (T)"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><circle cx="8" cy="4" r="2.3" fill="#e7cf8f"/><path d="M4.5 12c0-3 1.6-4.5 3.5-4.5s3.5 1.5 3.5 4.5z" fill="#e7cf8f"/><circle cx="3" cy="6" r="1.7" fill="#c9a24a"/><circle cx="13" cy="6" r="1.7" fill="#c9a24a"/><path d="M0.5 12c0-2.4 1.1-3.6 2.5-3.6M15.5 12c0-2.4-1.1-3.6-2.5-3.6" stroke="#c9a24a" stroke-width="2" fill="none"/></svg>Quản lý</button></div>
     </div>
   </div>
   <div id="bossbar" hidden><b>Chúa Quỷ</b><div class="bar"><i id="bbo"></i></div></div>
   <div id="toasts"></div>
   <div id="bot"><div id="quest" class="panel"></div><div id="tip"></div><div class="panel" id="bar"></div></div>
   <div id="joy"><i></i></div>
-  <button id="act">Đánh</button>
-  <button id="spell" aria-label="Lửa thần">Lửa<br>thần<i></i></button>
+  <button id="act"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 1h2v2L7 11 5 9z" fill="#e8edf2"/><path d="M13 1h2v2L8 10 7 9z" fill="#a9b4c0"/><path d="M3 8l5 5-1 1-1.5-1.5L3 15 1 13l2.5-2.5L2 9z" fill="#d9a63a"/></svg>Đánh</button>
+  <button id="spell" aria-label="Lửa thần"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1 3 5 4.5 5 9a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2.2-5 .5 1.4 1.3 2 1.8 2.2C7 5 7.2 3 8 1z" fill="#d79bff"/><path d="M8 7c.6 1.6 2.5 2.4 2.5 4.2a2.5 2.5 0 0 1-5 0C5.5 9.8 7 9 8 7z" fill="#fff0ff"/></svg><span>Lửa<br>thần</span><i></i></button>
   <div id="dead">Bạn đã gục ngã…</div>
 </div>
 <div id="modal" class="panel" role="dialog" aria-modal="true" hidden></div>
@@ -251,6 +286,9 @@ function mPine(s){const v=new Vox(24,24,38);v.cyl(12,12,1.7,0,10,P.trunk);
 function mOak(){const v=new Vox(28,28,30);v.cyl(14,14,2.2,0,15,P.trunk);v.box(11,13,0,17,15,2,P.trunk);v.box(13,11,0,15,17,2,P.trunk);
   const L=(x,y,z)=>{const h=hash(x,y,z);return z>24&&h<.4?P.g3:h<.5?P.g1:P.g2};
   v.ball(14,14,20,11,11,7.5,L,.35);v.ball(9,11,24,6,6,5,L,.3);v.ball(18,17,23,6,6,5,L,.3);return bake(v)}
+function mBlossom(){const v=new Vox(28,28,30);v.cyl(14,14,2,0,14,C('#6b4630'));v.box(11,13,0,17,15,2,C('#6b4630'));
+  const L=(x,y,z)=>{const h=hash(x,y,z);return z>23&&h<.45?C('#ffd6e6'):h<.5?C('#f2a2c4'):h<.85?C('#e57fa9'):C('#c95f8c')};
+  v.ball(14,14,19,11,11,7,L,.35);v.ball(8,12,23,6,6,5,L,.3);v.ball(19,16,22,6,6,5,L,.3);return bake(v)}
 function mRock(){const v=new Vox(18,18,11);const S=(x,y,z)=>z>6&&hash(x,y,z+3)<.35?P.moss:mix(P.stone,P.stone,P.stoneL,P.stoneD)(x,y,z);
   v.ball(9,9,2,8,7,7.5,S,.25);v.ball(5,11,1,5,5,5,S,.3);v.ball(12,6,1,4,4,4,S,.3);return bake(v)}
 function mBush(b){const v=new Vox(16,16,11);v.ball(8,8,4,7,7,5.2,mix(P.g1,P.g2,P.g1,P.g3),.35);
@@ -363,7 +401,7 @@ function mLair(){const v=new Vox(30,30,20);const S=(x,y,z)=>{const h=hash(x,y,z)
   [[6,6],[24,8],[22,23],[5,22]].forEach(([x,y])=>{v.box(x,y,0,x+1,y+1,12,C('#7a3fc0'));v.box(x,y,12,x+1,y+1,14,C('#d6a8ff'))});
   [[8,27],[24,27],[3,15]].forEach(([x,y])=>{v.box(x,y,0,x+3,y+1,1,P.bone);v.set(x+1,y,1,P.bone)});return bake(v)}
 function buildModels(){
-  M.pine0=mPine(1);M.pine1=mPine(2);M.oak=mOak();M.rock=mRock();M.bushB=mBush(1);M.bushE=mBush(0);
+  M.pine0=mPine(1);M.pine1=mPine(2);M.oak=mOak();M.blossom=mBlossom();M.rock=mRock();M.bushB=mBush(1);M.bushE=mBush(0);
   M.wwall=mWWall();M.gate=mGate();M.swall=mSWall();M.tower=mTower();M.fire=mFire();M.farm=mFarm();M.house=mHouse();M.keep=mKeep();
   const hero={leg:P.cloth,body:P.tunic,arm:P.tunicD,skin:P.skin,helm:P.metal,blade:P.metal,shield:1};
   M.hero=mHuman(hero);M.heroS=mHuman({...hero,swing:1});
@@ -452,11 +490,12 @@ function paintGround(s){
     }else if(ore[idx(px>>4,py>>4)]){const h=hash(px,py,6),n2=vnoise(px/5,py/5,s+9),cr=n2<.18;r=104+h*22+n2*18;gg=100+h*20+n2*14;b=104+h*22+n2*20;if(cr){r*=.62;gg*=.6;b*=.66}if(hash(px>>1,py>>1,12)<.012){r=196;gg=140;b=255}
     }else{
       const n=vnoise(px/48,py/48,s+3),n2=vnoise(px/7,py/7,s+4),h=hash(px,py,1);
-      r=70+n*30+n2*10;gg=120+n*36+n2*12;b=50+n*14;
+      r=72+n*28+n2*10;gg=132+n*40+n2*14;b=44+n*12;const mead=vnoise(px/30,py/30,s+11);
       if(h<.05){r*=.82;gg*=.85;b*=.82}else if(h>.985){r*=1.12;gg*=1.1}
       const dk=Math.hypot(px-WS/2,py-WS/2),road=Math.abs(px-WS/2+Math.sin(py/40)*10)<9+n2*5&&py>WS/2;
       if(dk<80+n2*26||road){const m=hash(px,py,2);r=138+m*18-n*10;gg=110+m*14-n*8;b=74+m*8;if(m<.06){r=112;gg=104;b=96}}
-      else if(hash(px>>1,py>>1,9)<.005){const fc=hash(px>>1,py>>1,10);if(fc<.33){r=240;gg=228;b=210}else if(fc<.66){r=236;gg=196;b=72}else{r=196;gg=96;b=190}}
+      else if(hash(px>>1,py>>1,9)<(mead>.62?.045:.007)){const fc=hash(px>>1,py>>1,10);if(fc<.25){r=246;gg=240;b=226}else if(fc<.5){r=246;gg=212;b=64}else if(fc<.75){r=242;gg=140;b=180}else{r=176;gg=120;b=226}}
+      else if(h>.93){r+=14;gg+=22;b+=6}
     }
     const p=(qy*GS+qx)*4;D[p]=r;D[p+1]=gg;D[p+2]=b;D[p+3]=255;
   }
@@ -884,7 +923,7 @@ function updParts(dt){
 
 /* ---------- render ---------- */
 function modelOf(o){
-  if(o.t==='pine')return o.v?M.pine1:M.pine0;if(o.t==='bush')return o.ber>0?M.bushB:M.bushE;return M[o.t]}
+  if(o.t==='pine')return o.v?M.pine1:M.pine0;if(o.t==='bush')return o.ber>0?M.bushB:M.bushE;if(o.t==='oak'&&hash(o.tx,o.ty,7)<.18)return M.blossom;return M[o.t]}
 function drawM(m,x,y,yaw,zo,flash,alpha,sc=1){
   const p=w2s(x,y),z=zoom*sc,c=spr(m,yaw-camA);
   if(alpha!=null)ctx.globalAlpha=alpha;
